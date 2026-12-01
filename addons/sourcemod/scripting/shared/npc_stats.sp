@@ -2033,6 +2033,7 @@ methodmap CClotBody < CBaseCombatCharacter
 
 #if defined ZR
 		DwellerVanguard_SpeedBuff(this, speed_for_return);	
+		VoidedVanguard_SpeedBuff(this, speed_for_return);	
 #endif
 
 #if defined RPG

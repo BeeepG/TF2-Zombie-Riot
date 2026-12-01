@@ -284,7 +284,6 @@ static void Internal_ClotThink(int iNPC)
 					bool Succeed = Npc_Teleport_Safe(npc.index, vecTarget, hullcheckmins, hullcheckmaxs, true);
 					if(Succeed)
 					{
-						npc.PlayTeleportSound();
 						ParticleEffectAt(PreviousPos, "teleported_blue", 0.5); //This is a permanent particle, gotta delete it manually...
 					
 						float WorldSpaceVec[3]; WorldSpaceCenter(npc.index, WorldSpaceVec);

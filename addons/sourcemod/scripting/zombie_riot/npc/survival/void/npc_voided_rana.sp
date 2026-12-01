@@ -134,7 +134,7 @@ methodmap VoidedRana < CClotBody
 		SetEntityRenderColor(npc.index, 200, 0, 200, 255);
 		
 		npc.m_iWearable1 = npc.EquipItem("head", "models/workshop/player/items/all_class/bak_teufort_knight/bak_teufort_knight_soldier.mdl");
-		npc.m_iWearable2 = npc.EquipItem("head", "model/workshop/player/items/soldier/inglorious_patriot_new/inglorious_patriot_new.mdl");
+		npc.m_iWearable2 = npc.EquipItem("head", "models/workshop/player/items/soldier/inglorious_patriot_new/inglorious_patriot_new.mdl");
 		
 		SetEntProp(npc.m_iWearable1, Prop_Send, "m_nSkin", skin);
 		SetEntProp(npc.m_iWearable2, Prop_Send, "m_nSkin", skin);
