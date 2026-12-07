@@ -66,7 +66,8 @@ enum
 	Attrib_MultiBuildingDamage = 4059,
 	Attrib_ASPD_StatusCalc,	// Only used in status_effect to determine their current ASPD amount
 	Attrib_RegenElementalOutOfBattleScaling = 4061,
-	Attrib_MaxHpNerfForAbility = 4062
+	Attrib_MaxHpNerfForAbility = 4062,
+	Attrib_Elemental_DmgBoost = 4063
 }
 
 StringMap WeaponAttributes[MAXENTITIES + 1];
@@ -270,7 +271,7 @@ stock void Attributes_SetMulti(int entity, int attrib, float amount)
 		if(entity <= MaxClients)
 			owner = entity;
 		else
-			owner = GetEntPropEnt(owner, Prop_Send, "m_hOwnerEntity");
+			owner = GetEntPropEnt(entity, Prop_Send, "m_hOwnerEntity");
 		if(owner > 0 && owner <= MaxClients)
 		{
 			SDKCall_SetSpeed(owner);
