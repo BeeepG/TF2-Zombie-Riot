@@ -362,7 +362,7 @@ public void VoidedObuch_ClotThink(int iNPC)
 
 					npc.PlayMeleeSound();
 					f_VoidedObuchSameEnemyAttacked[npc.index] -= 0.5;
-					if(f_VoidsdObuchSameEnemyAttacked[npc.index] < 0.5);
+					if(f_VoidedObuchSameEnemyAttacked[npc.index] < 0.5)
 					{
 						f_VoidedObuchSameEnemyAttacked[npc.index] = 0.5;
 					}
