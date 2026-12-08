@@ -362,9 +362,9 @@ public void VoidedObuch_ClotThink(int iNPC)
 
 					npc.PlayMeleeSound();
 					f_VoidedObuchSameEnemyAttacked[npc.index] -= 0.5;
-					if(f_VoidedObuchSameEnemyAttacked[npc.index] < 0.5)
+					if(f_VoidedObuchSameEnemyAttacked[npc.index] < 0.25)
 					{
-						f_VoidedObuchSameEnemyAttacked[npc.index] = 0.5;
+						f_VoidedObuchSameEnemyAttacked[npc.index] = 0.25;
 					}
 					float Armor_Max = 1.5;
 						
@@ -385,9 +385,9 @@ public void VoidedObuch_ClotThink(int iNPC)
 					SetEntityRenderColor(npc.m_iWearable1, red, green, blue, 255);
 
 
-					npc.m_flAttackHappens = gameTime + 0.5;
+					npc.m_flAttackHappens = gameTime + 0.25;
 
-					npc.m_flDoingAnimation = gameTime + 0.5;
+					npc.m_flDoingAnimation = gameTime + 0.25;
 					npc.m_flNextMeleeAttack = gameTime + f_VoidedObuchSameEnemyAttacked[npc.index];
 					npc.m_bisWalking = true;
 				}
@@ -404,10 +404,10 @@ public void VoidedObuch_ClotThink(int iNPC)
 
 	if(npc.m_flNextMeleeAttack < gameTime)
 	{
-		f_VoidedObuchSameEnemyAttacked[npc.index] += 0.025;
-		if(f_VoidedObuchSameEnemyAttacked[npc.index] > 1.0)
+		f_VoidedObuchSameEnemyAttacked[npc.index] += 0.01;
+		if(f_VoidedObuchSameEnemyAttacked[npc.index] > 2.0)
 		{
-			f_VoidedObuchSameEnemyAttacked[npc.index] = 1.0;
+			f_VoidedObuchSameEnemyAttacked[npc.index] = 2.0;
 		}
 
 		float Armor_Max = 1.5;
