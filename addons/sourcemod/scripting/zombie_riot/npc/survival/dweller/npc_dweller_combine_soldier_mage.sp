@@ -52,6 +52,12 @@ static char g_MeleeMissSounds[][] = {
 	"weapons/cbar_miss1.wav",
 };
 
+static char g_TeleportSound[][] = {
+	"ambient/water/water_splash1.wav",
+	"ambient/water/water_splash2.wav",
+	"ambient/water/water_splash3.wav",
+};
+
 public void DwellerCombineMage_OnMapStart_NPC()
 {
 	PrecacheSoundArray(g_DeathSounds);
@@ -64,6 +70,7 @@ public void DwellerCombineMage_OnMapStart_NPC()
 	PrecacheSoundArray(g_RangedAttackSounds);
 	PrecacheSoundArray(g_RangedReloadSound);
 	PrecacheSoundArray(g_RangedAttackSoundsSecondary);
+	PrecacheSoundArray(g_TeleportSound);
 
 	NPCData data;
 	strcopy(data.Name, sizeof(data.Name), "Dweller W.F. Mage");
@@ -151,6 +158,10 @@ methodmap DwellerCombineMage < CClotBody
 		
 		
 	}
+	public void PlayTeleportSound() 
+	{
+		EmitSoundToAll(g_TeleportSound[GetRandomInt(0, sizeof(g_TeleportSound) - 1)], this.index, SNDCHAN_STATIC, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME);
+	}
 	
 	public DwellerCombineMage(float vecPos[3], float vecAng[3], int ally)
 	{
@@ -188,7 +199,7 @@ methodmap DwellerCombineMage < CClotBody
 		npc.m_iWearable2 = npc.EquipItem("partyhat", "models/player/items/all_class/trn_wiz_hat_spy.mdl");
 		SetVariantString("1.25");
 		AcceptEntityInput(npc.m_iWearable2, "SetModelScale");
-		SetEntityRenderColor(npc.m_iWearable2, 100, 100, 255, 255);
+		SetEntityRenderColor(npc.m_iWearable2, 0, 0, 255, 255);
 		
 		return npc;
 	}
@@ -266,7 +277,7 @@ static void Internal_ClotThink(int iNPC)
 				npc.SetGoalEntity(PrimaryThreatIndex);
 			}
 
-			if(npc.m_flJumpCooldown < GetGameTime(npc.index) && VoidArea_TouchingAbyss(npc.m_iTarget))
+			if(npc.m_flJumpCooldown < GetGameTime(npc.index) && SeaFounder_TouchingAbyss(npc.m_iTarget))
 			{
 				if(Can_I_See_Enemy_Only(npc.index, npc.m_iTarget))
 				{
@@ -284,6 +295,7 @@ static void Internal_ClotThink(int iNPC)
 					bool Succeed = Npc_Teleport_Safe(npc.index, vecTarget, hullcheckmins, hullcheckmaxs, true);
 					if(Succeed)
 					{
+						npc.PlayTeleportSound();
 						ParticleEffectAt(PreviousPos, "teleported_blue", 0.5); //This is a permanent particle, gotta delete it manually...
 					
 						float WorldSpaceVec[3]; WorldSpaceCenter(npc.index, WorldSpaceVec);
