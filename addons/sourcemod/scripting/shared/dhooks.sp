@@ -1098,7 +1098,7 @@ public bool PassfilterGlobal(int ent1, int ent2, bool result)
 		}
 		else if (b_Is_Player_Projectile_Through_Npc[entity1])
 		{
-			if(!b_NpcHasDied[entity2] && GetTeam(entity2) != GetTeam(entity2))
+			if(!b_NpcHasDied[entity2] && GetTeam(entity2) != GetTeam(entity1))
 			{
 				return false;
 			}
@@ -1450,7 +1450,9 @@ void DHook_HookClient(int client)
 
 	if(ForceRespawn)
 	{
+#if defined ZR
 		DHookEntity(g_DhookWantsLagCompensationOnEntity, false, client, _, Dhook_WantsLagCompensationOnEntity);
+#endif
 		ForceRespawnHook[client] = ForceRespawn.HookEntity(Hook_Pre, client, DHook_ForceRespawn);
 		
 #if defined ZR

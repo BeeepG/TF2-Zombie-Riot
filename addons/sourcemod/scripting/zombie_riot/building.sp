@@ -81,6 +81,17 @@ int GetCarryingObject(int client)
 {
 	return Player_BuildingBeingCarried[client] == 0 ? -1 : EntRefToEntIndex(Player_BuildingBeingCarried[client]);
 }
+
+bool IsPlayerCarringOrMounted(int client, int obj)
+{
+	if(EntRefToEntIndex(Building_Mounted[obj]) == client)
+		return true;
+	int Building = GetCarryingObject(client);
+	if(IsValidEntity(Building) && Building==obj && IsPlayerCarringObject(client))
+		return true;
+	return false;
+}
+
 bool BuildingIsBeingCarried(int buildingindx)
 {
 	if(IsValidEntity(Building_BuildingBeingCarried[buildingindx]))
@@ -2184,6 +2195,7 @@ void Barracks_UpdateEntityUpgrades(int entity, int client, bool firstbuild = fal
 	
 	if(!b_NpcHasDied[entity] && !i_IsABuilding[entity])
 	{
+		/*
 		int CurrentPlayerValue = RoundToNearest(Attributes_GetOnPlayer(client, Attrib_BuildingStatus_PreventAbuse));
 		int CurrentBarracksValue = RoundToNearest(Attributes_Get(entity, Attrib_BuildingStatus_PreventAbuse, 1.0));
 		if(CurrentBarracksValue > CurrentPlayerValue)
@@ -2195,6 +2207,7 @@ void Barracks_UpdateEntityUpgrades(int entity, int client, bool firstbuild = fal
 		}
 		//update value for the future
 		Attributes_Set(entity, Attrib_BuildingStatus_PreventAbuse, float(CurrentPlayerValue));
+		*/
 		float Attribute;
 		Attribute = Attributes_GetOnPlayer(client, Attrib_BarracksHealth, true, true);
 		if(f_FreeplayAlteredHealthOld_Barracks[entity] != Attribute)
