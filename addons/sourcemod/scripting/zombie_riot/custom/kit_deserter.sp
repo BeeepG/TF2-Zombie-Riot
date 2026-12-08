@@ -23,7 +23,7 @@ void DeserterMusicDo()
 	}
 	b_musicprecached = true;
 }
-void SeaMelee_Enable(int client, int weapon)
+void DeserterMelee_Enable(int client, int weapon)
 {
 	if(i_CustomWeaponEquipLogic[weapon] == WEAPON_DeserterMELEE || i_CustomWeaponEquipLogic[weapon] == WEAPON_ULPIANUS)
 	{
@@ -35,45 +35,24 @@ void SeaMelee_Enable(int client, int weapon)
 	}
 }
 
-void Weapon_DeserterMelee_M2(int attacker, int victim, float &damage, int weapon)
-{
-	if(GetTeam(attacker) == GetTeam(victim))
-	{
-		i_ExtraPlayerPoints[attacker] += 1;
-
-		float DurationGive = GiveBuffDurationFor[attacker] - GetGameTime();
-		if(!HasSpecificBuff(victim, "Liberal Tango"))
-		{
-			int BeamIndex = ConnectWithBeam(attacker, victim, 255, 125, 125, 3.0, 3.0, 1.35, "sprites/laserbeam.vmt");
-			SetEntityRenderFx(BeamIndex, RENDERFX_FADE_FAST);
-			CreateTimer(1.0, Timer_RemoveEntity, EntIndexToEntRef(BeamIndex), TIMER_FLAG_NO_MAPCHANGE);
-		}
-		ApplyStatusEffect(attacker, victim, "Liberal Tango", DurationGive);
-	}
-}
-
-public void Weapon_DeserterMelee_M2(int client, int weapon, bool crit, int slot)
+public void Weapon_SeaRange_M1(int client, int weapon, bool crit, int slot)
 {
 	if(dieingstate[client] != 0 || Ability_Check_Cooldown(client, slot) > 0.0)
 	{
 		ClientCommand(client, "playgamesound items/medshotno1.wav");
 		SetDefaultHudPosition(client);
 		SetGlobalTransTarget(client);
-		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "Ability has cooldown", Ability_Check_Cooldown(client, slot));
+		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "RPG not ready", Ability_Check_Cooldown(client, slot));
 		return;
 	}
 
 	Rogue_OnAbilityUse(client, weapon);
-	Ability_Apply_Cooldown(client, slot, 90.0);
+	TF2_AddCondition(client, TFCond_SpeedBuffAlly, 3.0);
+	Ability_Apply_Cooldown(client, slot, 40.0);
 
-	EmitSoundToClient(client, "ambient/halloween/thunder_01.wav");
+	ClientCommand(client, "playgamesound ambient/halloween/male_scream_13.wav");
 
-	ApplyTempAttrib(weapon, 2, 0.75, 10.0);
-	ApplyTempAttrib(weapon, 6, 0.5, 10.0);
-	SpecialEffectFor[client] = GetGameTime() + 10.0;
-
-	TF2_AddCondition(client, TFCond_SpeedBuffAlly, 10.0);
-
+	
 }
 
 bool SeaMelee_IsDeserter(int client)
