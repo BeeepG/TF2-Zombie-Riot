@@ -1,12 +1,10 @@
 #pragma semicolon 1
 #pragma newdecls required
 
-static int MeleeLevel[MAXPLAYERS];
+static Handle h_TimerDeserterWeaponManagement[MAXPLAYERS] = {null, ...};
 
-static float SpecialEffectFor[MAXPLAYERS];
-static bool SpecialEffect[MAXPLAYERS];
-static int ParticleRef[MAXPLAYERS] = {-1, ...};
-static Handle EffectTimer[MAXPLAYERS];
+static float overheatcharge[MAXENTITIES];
+static float CastleBreaker_HUDDelay[MAXPLAYERS];
 
 static bool b_musicprecached;
 
@@ -23,19 +21,98 @@ void DeserterMusicDo()
 	}
 	b_musicprecached = true;
 }
-void DeserterMelee_Enable(int client, int weapon)
-{
-	if(i_CustomWeaponEquipLogic[weapon] == WEAPON_DeserterMELEE || i_CustomWeaponEquipLogic[weapon] == WEAPON_ULPIANUS)
-	{
-		MeleeLevel[client] = RoundFloat(Attributes_Get(weapon, 868, 0.0));
 
-		delete EffectTimer[client];
-		EffectTimer[client] = CreateTimer(0.2, SeaMelee_TimerEffect, client, TIMER_REPEAT);
-		DeserterMusicDo();
+public void Enable_DeserterWeapon(int client, int weapon) // Enable management, handle weapons change but also delete the timer if the client have the max weapon
+{
+	if (h_TimerDeserterWeaponManagement[client] != null)
+	{
+		//This timer already exists.
+		if(i_CustomWeaponEquipLogic[weapon] == WEAPON_KIT_DESERTER_CORE)
+		{
+			//Is the weapon it again?
+			//Yes?
+			delete h_TimerDeserterWeaponManagement[client];
+			h_TimerDeserterWeaponManagement[client] = null;
+			DataPack pack;
+			h_TimerDeserterWeaponManagement[client] = CreateDataTimer(0.1, Timer_Management_Deserter, pack, TIMER_REPEAT);
+			pack.WriteCell(client);
+			pack.WriteCell(EntIndexToEntRef(weapon));
+		}
+	}
+	else
+	{
+		if(i_CustomWeaponEquipLogic[weapon] == WEAPON_KIT_DESERTER_CORE)
+		{
+			DataPack pack;
+			h_TimerDeserterWeaponManagement[client] = CreateDataTimer(0.1, Timer_Management_Deserter, pack, TIMER_REPEAT);
+			pack.WriteCell(client);
+			pack.WriteCell(EntIndexToEntRef(weapon));
+		}
+		
+	}
+	if(Store_IsWeaponFaction(client, weapon, Faction_Vesta))	// Vesta
+	{
+		for(int i = 1; i <= MaxClients; i++)
+		{
+			if(h_TimerDeserterWeaponManagement[i])
+			{
+				ApplyStatusEffect(weapon, weapon, "Castle Breaking Power", 9999999.0);
+				Attributes_SetMulti(weapon, 2, 1.1);
+			}
+		}
 	}
 }
 
-public void Weapon_SeaRange_M1(int client, int weapon, bool crit, int slot)
+
+static Action Timer_Management_Deserter(Handle timer, DataPack pack)
+{
+	pack.Reset();
+	int client = pack.ReadCell();
+	int weapon = EntRefToEntIndex(pack.ReadCell());
+	if(!IsValidClient(client) || !IsClientInGame(client) || !IsPlayerAlive(client) || !IsValidEntity(weapon))
+	{
+		h_TimerDeserterWeaponManagement[client] = null;
+		return Plugin_Stop;
+	}	
+
+	/*
+	int weapon_holding = GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon");
+	if(weapon_holding == weapon) //Only show if the weapon is actually in your hand right now.
+	{
+		//CreateCastleBreakerEffect(client);
+	}
+	else
+	{
+		//DestroyCastleBreakerEffect(client);
+	}
+	*/
+
+	int weapon_holding = GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon");
+	if(weapon_holding = 2)
+	{
+		DeserterHud(client, GameTime);
+	}
+
+	return Plugin_Continue;
+}
+
+static void DeserterHud(int client, float GameTime)
+{
+	if(CastleBreaker_HUDDelay[client]>GameTime)
+		return;
+	
+	CastleBreaker_HUDDelay[client]=GameTime+0.5;
+
+	char HUDText[255] = "";
+
+	Format(HUDText, sizeof(HUDText), "%sWeapon Jam risk: [%.0f/%.0f]", HUDText, (overheatcharge[client] / 10.0), 10.0);
+
+
+	PrintHintText(client, HUDText);
+	
+}
+
+public void Weapon_AntiArmorRPG_M1(int client, int weapon, bool crit, int slot)
 {
 	if(dieingstate[client] != 0 || Ability_Check_Cooldown(client, slot) > 0.0)
 	{
@@ -46,455 +123,46 @@ public void Weapon_SeaRange_M1(int client, int weapon, bool crit, int slot)
 		return;
 	}
 
+	//float attackspeedcustom = 1.0;
+	SetEntPropFloat(weapon, Prop_Send, "m_flNextPrimaryAttack", GetGameTime(weapon)+(40.0));
+	SetEntPropFloat(client, Prop_Send, "m_flNextAttack", GetGameTime(client)+(40.0));
+
 	Rogue_OnAbilityUse(client, weapon);
 	TF2_AddCondition(client, TFCond_SpeedBuffAlly, 3.0);
 	Ability_Apply_Cooldown(client, slot, 40.0);
-
-	ClientCommand(client, "playgamesound ambient/halloween/male_scream_13.wav");
-
-	
 }
 
-bool SeaMelee_IsDeserter(int client)
-{
-	if(EffectTimer[client] == null)
-		return false;
-
-	return true;
-}
-
-public Action SeaMelee_TimerEffect(Handle timer, int client)
-{
-	if(IsClientInGame(client))
-	{
-		if(IsPlayerAlive(client))
-		{
-			int weapon = GetEntPropEnt(client, Prop_Send, "m_hActiveWeapon");
-			if(weapon != INVALID_ENT_REFERENCE)
-			{
-				switch(i_CustomWeaponEquipLogic[weapon])
-				{
-					case WEAPON_DeserterMELEE, WEAPON_Deserter_MISC, WEAPON_ULPIANUS:
-					{
-						if(LastMann)
-						{
-							float enemypos[3]; 
-							GetEntPropVector(client, Prop_Data, "m_vecAbsOrigin", enemypos);
-							SeaFounder_SpawnAbyss(enemypos);
-						}
-						b_IsCannibal[client] = true;
-
-						bool special = SpecialEffectFor[client] > GetGameTime();
-
-						if(special ^ SpecialEffect[client])
-						{
-							if(ParticleRef[client] != -1)
-							{
-								int entity = EntRefToEntIndex(ParticleRef[client]);
-								if(entity > MaxClients)
-								{
-									TeleportEntity(entity, OFF_THE_MAP);
-									RemoveEntity(entity);
-								}
-
-								ParticleRef[client] = -1;
-							}
-						}
-
-						if(MeleeLevel[client] >= 0 && ParticleRef[client] == -1)
-						{
-							float pos[3]; GetClientAbsOrigin(client, pos);
-							pos[2] += 1.0;
-
-							int entity = ParticleEffectAt(pos, special ? "utaunt_hands_floor2_blue" : "utaunt_hands_floor2_blue", -1.0);
-							if(entity > MaxClients)
-							{
-								SetParent(client, entity);
-								ParticleRef[client] = EntIndexToEntRef(entity);
-								SpecialEffect[client] = special;
-							}
-						}
-					}
-				}
-				return Plugin_Continue;
-			}
-		}
-	}
-		
-	if(ParticleRef[client] != -1)
-	{
-		int entity = EntRefToEntIndex(ParticleRef[client]);
-		if(entity > MaxClients)
-		{
-			TeleportEntity(entity, OFF_THE_MAP);
-			RemoveEntity(entity);
-		}
-		
-		ParticleRef[client] = -1;
-	}
-
-	EffectTimer[client] = null;
-	return Plugin_Stop;
-}
-
-void SeaMelee_DoSwingTrace(int client, float &CustomMeleeRange, float &CustomMeleeWide, bool &ignore_walls, int &enemies_hit_aoe)
-{
-	switch(MeleeLevel[client])
-	{
-		case -1:
-		{
-			enemies_hit_aoe = 2;
-		}
-		case 1:
-		{
-			CustomMeleeRange = MELEE_RANGE * 1.25;
-			CustomMeleeWide = MELEE_BOUNDS * 1.25;
-			ignore_walls = true;
-			enemies_hit_aoe = 4;
-		}
-		case 2:
-		{
-			CustomMeleeRange = MELEE_RANGE * 1.25;
-			CustomMeleeWide = MELEE_BOUNDS * 1.25;
-			ignore_walls = true;
-			enemies_hit_aoe = 5;
-		}
-		default:
-		{
-			CustomMeleeRange = MELEE_RANGE * 1.15;
-			CustomMeleeWide = MELEE_BOUNDS * 1.15;
-			enemies_hit_aoe = 3;
-		}
-	}
-}
-
-public void Weapon_SeaRange_M2(int client, int weapon, bool crit, int slot)
-{
-	if(dieingstate[client] != 0 || Ability_Check_Cooldown(client, slot) > 0.0)
-	{
-		ClientCommand(client, "playgamesound items/medshotno1.wav");
-		SetDefaultHudPosition(client);
-		SetGlobalTransTarget(client);
-		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "Ability has cooldown", Ability_Check_Cooldown(client, slot));
-		return;
-	}
-
-	Rogue_OnAbilityUse(client, weapon);
-	Ability_Apply_Cooldown(client, slot, 60.0);
-
-	ClientCommand(client, "playgamesound ambient/halloween/male_scream_13.wav");
-
-	float pos1[3], ang[3];
-	GetEntPropVector(client, Prop_Data, "m_vecAbsOrigin", pos1);
-	GetEntPropVector(client, Prop_Data, "m_angRotation", ang);
-
-	int SpawnMaxEnemies = 2;
-	if(LastMann)
-	{
-		Ability_Apply_Cooldown(client, slot, 45.0);
-	}
-		
-	for(int i; i < SpawnMaxEnemies; i++)
-	{
-		int entity = NPC_CreateByName("npc_searunner", client, pos1, ang, GetTeam(client));
-		if(entity > MaxClients)
-		{
-			fl_Extra_Damage[entity] = Attributes_Get(weapon, 2, 1.0);
-			CreateTimer(Arena_Mode() ? 35.0 : 95.0, Deserter_KillNPC, EntIndexToEntRef(entity), TIMER_FLAG_NO_MAPCHANGE);
-			i_NpcOverrideAttacker[entity] = EntIndexToEntRef(client);
-			b_ShowNpcHealthbar[entity] = true;
-		}
-	}
-}
-
-public void Weapon_SeaRangePap_M2(int client, int weapon, bool crit, int slot)
-{
-	if(dieingstate[client] != 0 || Ability_Check_Cooldown(client, slot) > 0.0)
-	{
-		ClientCommand(client, "playgamesound items/medshotno1.wav");
-		SetDefaultHudPosition(client);
-		SetGlobalTransTarget(client);
-		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "Ability has cooldown", Ability_Check_Cooldown(client, slot));
-		return;
-	}
-
-	Rogue_OnAbilityUse(client, weapon);
-	Ability_Apply_Cooldown(client, slot, 75.0);
-
-	ClientCommand(client, "playgamesound ambient/halloween/male_scream_13.wav");
-
-	float pos1[3], ang[3];
-	GetEntPropVector(client, Prop_Data, "m_vecAbsOrigin", pos1);
-	GetEntPropVector(client, Prop_Data, "m_angRotation", ang);
-	int SpawnMaxEnemies = 2;
-	if(LastMann)
-	{
-		Ability_Apply_Cooldown(client, slot, 45.0);
-	}
-		
-	for(int i; i < SpawnMaxEnemies; i++)
-	{
-		int entity = NPC_CreateByName("npc_searunner", client, pos1, ang, GetTeam(client));
-		if(entity > MaxClients)
-		{
-			fl_Extra_Damage[entity] = Attributes_Get(weapon, 2, 1.0);
-			CreateTimer(Arena_Mode() ? 35.0 : 95.0, Deserter_KillNPC, EntIndexToEntRef(entity), TIMER_FLAG_NO_MAPCHANGE);
-			i_NpcOverrideAttacker[entity] = EntIndexToEntRef(client);
-			b_ShowNpcHealthbar[entity] = true;
-		}
-	}
-}
-
-public void Weapon_SeaRangePapFull_M2(int client, int weapon, bool crit, int slot)
-{
-	if(dieingstate[client] != 0 || Ability_Check_Cooldown(client, slot) > 0.0)
-	{
-		ClientCommand(client, "playgamesound items/medshotno1.wav");
-		SetDefaultHudPosition(client);
-		SetGlobalTransTarget(client);
-		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "Ability has cooldown", Ability_Check_Cooldown(client, slot));
-		return;
-	}
-
-	Rogue_OnAbilityUse(client, weapon);
-	Ability_Apply_Cooldown(client, slot, 90.0);
-
-	ClientCommand(client, "playgamesound ambient/halloween/male_scream_13.wav");
-	
-	ApplyTempAttrib(weapon, 2, 2.0, 10.0);
-	ApplyTempAttrib(weapon, 6, 1.333, 10.0);
-	ApplyTempAttrib(weapon, 97, 1.333, 10.0);
-	SpecialEffectFor[client] = GetGameTime() + 10.0;
-
-	float pos1[3], /*pos2[3], */ang[3];
-	GetEntPropVector(client, Prop_Data, "m_vecAbsOrigin", pos1);
-	GetEntPropVector(client, Prop_Data, "m_angRotation", ang);
-	
-	int SpawnMaxEnemies = 3;
-	if(LastMann)
-	{
-		Ability_Apply_Cooldown(client, slot, 45.0);
-	}
-		
-	for(int i; i < SpawnMaxEnemies; i++)
-	{
-		int entity = NPC_CreateByName("npc_searunner", client, pos1, ang, GetTeam(client));
-		if(entity > MaxClients)
-		{
-			int maxhealth = SDKCall_GetMaxHealth(client) / 2; //2x health cus no resistance.
-			SetEntProp(entity, Prop_Data, "m_iHealth", maxhealth);
-			SetEntProp(entity, Prop_Data, "m_iMaxHealth", maxhealth);
-			fl_Extra_Damage[entity] = Attributes_Get(weapon, 2, 1.0);
-			CreateTimer(Arena_Mode() ? 35.0 : 95.0, Deserter_KillNPC, EntIndexToEntRef(entity), TIMER_FLAG_NO_MAPCHANGE);
-			i_NpcOverrideAttacker[entity] = EntIndexToEntRef(client);
-			b_ShowNpcHealthbar[entity] = true;
-		}
-	}
-	/*
-	for(int target = 1; target <= MaxClients; target++)
-	{
-		if(client != target && IsClientInGame(target) && IsPlayerAlive(target))
-		{
-			GetEntPropVector(target, Prop_Data, "m_vecAbsOrigin", pos2);
-			if(GetVectorDistance(pos1, pos2, true) < 100000) // 316 HU
-			{
-				i_ExtraPlayerPoints[client] += 10;
-
-				int entity = GetEntPropEnt(target, Prop_Send, "m_hActiveWeapon");
-				if(entity != -1)
-				{
-					ApplyTempAttrib(entity, 2, 2.0, 10.0);
-					ApplyTempAttrib(entity, 6, 1.333, 10.0);
-					ApplyTempAttrib(entity, 97, 1.333, 10.0);
-					ApplyTempAttrib(entity, 410, 2.0, 10.0);
-
-					ClientCommand(target, "playgamesound ambient/halloween/male_scream_13.wav");
-					ClientCommand(target, "playgamesound ambient/halloween/male_scream_13.wav");
-				}
-			}
-		}
-	}*/
-}
-
-
-public void Weapon_SeaHealingPap_M1(int client, int weapon, bool crit, int slot)
-{
-	if(dieingstate[client] != 0 || Ability_Check_Cooldown(client, slot) > 0.0)
-	{
-		ClientCommand(client, "playgamesound items/medshotno1.wav");
-		SetDefaultHudPosition(client);
-		SetGlobalTransTarget(client);
-		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "Ability has cooldown", Ability_Check_Cooldown(client, slot));
-		return;
-	}
-	StartPlayerOnlyLagComp(client, true);
-	float pos[3];
-	int target = GetClientPointVisiblePlayersNPCs(client, 120.0, pos, false);
-	EndPlayerOnlyLagComp(client);
-
-	int AllowHealing = 0;
-	if(IsValidEntity(target))
-	{
-		if(IsValidClient(target))
-		{
-			if(dieingstate[target] == 0)
-				AllowHealing = 1;
-		}
-		else if(Citizen_IsIt(target))
-		{
-			if(!Citizen_ThatIsDowned(target))
-				AllowHealing = 2;
-		}
-		else if(!b_NpcHasDied[target])
-		{
-			AllowHealing = 2;
-		}
-	}
-	
-	if(AllowHealing > 0)
-	{
-		SetGlobalTransTarget(client);
-
-		int health = GetEntProp(target, Prop_Data, "m_iHealth");
-		int maxHealth = ReturnEntityMaxHealth(target);
-		if(health < maxHealth)
-		{
-			int healing = maxHealth - health;
-			if(healing > 75)
-				healing = 75;
-
-			healing = RoundToNearest(float(healing) * Attributes_GetOnWeapon(client, weapon, 8, true));
-
-			int Pap = RoundToNearest(Attributes_Get(weapon, Attrib_PapNumber, 0.0));
-			if(Pap != 0.0)
-			{
-				if(Pap == 1)
-				{
-					healing = 50;
-				}
-				else
-				{
-					healing = 100;
-				}
-			}
-
-			if((health + healing) > maxHealth)
-			{
-				healing = maxHealth - health;
-			}
-
-			HealEntityGlobal(client, target, float(healing), 1.0, 0.5, _);
-
-			if(healing <= 0)
-			{
-				ClientCommand(client, "playgamesound items/medshotno1.wav");
-				return;
-			}
-			ClientCommand(client, "playgamesound items/smallmedkit1.wav");
-
-			if(AllowHealing == 1)
-				ClientCommand(target, "playgamesound items/smallmedkit1.wav");
-
-			float cooldown;
-			if(Pap != 0.0)
-			{
-				cooldown = float(healing) / 5.0;
-			}
-			else
-			{
-				cooldown = float(healing) / 10.0;
-			}
-			
-			if(cooldown < 1.0)
-				cooldown = 1.0;
-
-			if(cooldown > 15.0)
-				cooldown = 15.0;
-			
-			if(AllowHealing == 1)
-				PrintHintText(client, "You Healed %N for %d HP!, you gain a %.0f healing cooldown.", target, healing, cooldown);
-			else
-				PrintHintText(client, "You Healed %s for %d HP!, you gain a %.0f healing cooldown.", NpcStats_ReturnNpcName(target), healing, cooldown);
-
-
-			Ability_Apply_Cooldown(client, 1, cooldown);
-			Ability_Apply_Cooldown(client, 2, cooldown);
-
-			int BeamIndex = ConnectWithBeam(client, target, 70, 200, 70, 2.0, 2.0, 1.1, "sprites/laserbeam.vmt");
-			SetEntityRenderFx(BeamIndex, RENDERFX_FADE_FAST);
-			CreateTimer(1.0, Timer_RemoveEntity, EntIndexToEntRef(BeamIndex), TIMER_FLAG_NO_MAPCHANGE);
-
-			return;
-		}
-		if(AllowHealing == 1)
-			PrintHintText(client, "%N Is already at full hp.", target);
-		else
-			PrintHintText(client, "%s Is already at full hp.", NpcStats_ReturnNpcName(target));
-	}
-
-	ClientCommand(client, "playgamesound items/medshotno1.wav");
-}
-
-public void Weapon_SeaHealingPap_M2(int client, int weapon, bool crit, int slot)
+public void Weapon_Infismg_M1(int client, int weapon, bool crit, int slot)
 {
 	if(Ability_Check_Cooldown(client, slot) > 0.0)
 	{
 		ClientCommand(client, "playgamesound items/medshotno1.wav");
 		SetDefaultHudPosition(client);
 		SetGlobalTransTarget(client);
-		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "Ability has cooldown", Ability_Check_Cooldown(client, slot));
+		ShowSyncHudText(client,  SyncHud_Notifaction, "%t", "Weapon Jammed!", Ability_Check_Cooldown(client, slot));
 		return;
 	}
-	int health = GetEntProp(client, Prop_Send, "m_iHealth");
-	int maxHealth = SDKCall_GetMaxHealth(client);
-	
-	int healing = maxHealth - health;
-	if(healing > 30)
-		healing = 30;
 
-	healing = RoundToNearest(float(healing) * Attributes_GetOnWeapon(client, weapon, 8, true));
-
-	int Pap = RoundToNearest(Attributes_Get(weapon, Attrib_PapNumber, 0.0));
-	if(Pap != 0.0)
+	if(overheatcharge[client] < 100.0)
 	{
-		if(Pap == 1)
-		{
-			healing = 20;
-		}
-		else
-		{
-			healing = 40;
-		}
+		overheatcharge[client] += 1.0;
 	}
-
-	if((health + healing) > maxHealth)
+	else
 	{
-		healing = maxHealth - health;
+		overheatcharge[client] = 100.0;
 	}
 	
-	if(healing <= 0)
+	if(getrandom(0, 100) < RoundFloat(((float(overheatcharge[client])/100.0)*100.0)*0.1)) //for the sake of int. 
 	{
+		//float attackspeedcustom = 1.0;
+		SetEntPropFloat(weapon, Prop_Send, "m_flNextPrimaryAttack", GetGameTime(weapon)+(2.0));
+		SetEntPropFloat(client, Prop_Send, "m_flNextAttack", GetGameTime(client)+(2.0));
+
+		Rogue_OnAbilityUse(client, weapon);
+		Ability_Apply_Cooldown(client, slot, 2.0);
+		overheatcharge[client] += 0.0; 
+
 		ClientCommand(client, "playgamesound items/medshotno1.wav");
-		return;
 	}
-	
-	HealEntityGlobal(client, client, float(healing), 1.0, 0.5, _);
-	ClientCommand(client, "playgamesound items/smallmedkit1.wav");
-
-	PrintHintText(client,"You Healed yourself for %d HP!, you gain a 25 healing cooldown.", healing);
-
-	Ability_Apply_Cooldown(client, 1, 25.0);
-	Ability_Apply_Cooldown(client, 2, 25.0);
-
 }
 
-public Action Deserter_KillNPC(Handle timer, int ref)
-{
-	int entity = EntRefToEntIndex(ref);
-	if(IsValidEntity(entity) && !b_NpcHasDied[entity])
-	{
-		SmiteNpcToDeath(entity);
-	}
-	
-	return Plugin_Stop;
-}
