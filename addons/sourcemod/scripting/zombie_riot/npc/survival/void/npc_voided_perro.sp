@@ -113,7 +113,7 @@ methodmap VoidedPerro < CClotBody
 		SetEntityRenderColor(npc.index, 200, 0, 200, 255);
 
 		npc.m_iWearable1 = npc.EquipItem("head", "models/weapons/c_models/c_pickaxe/c_pickaxe.mdl");
-		SetEntityRenderColor(npc.m_iWearable1, 200, 0, 200, 255);
+		SetEntityRenderColor(npc.m_iWearable1, 200, 125, 200, 255);
 
 		npc.m_iWearable2 = npc.EquipItem("head", "models/workshop/player/items/soldier/fall17_attack_packs/fall17_attack_packs.mdl");
 		SetEntProp(npc.m_iWearable2, Prop_Send, "m_nSkin", 1);
@@ -121,11 +121,11 @@ methodmap VoidedPerro < CClotBody
 
 		npc.m_iWearable3 = npc.EquipItem("head", "models/workshop/player/items/soldier/coldfront_curbstompers/coldfront_curbstompers.mdl");
 		SetEntProp(npc.m_iWearable3, Prop_Send, "m_nSkin", 1);
-		SetEntityRenderColor(npc.m_iWearable3, 200, 0, 200, 255);
+		SetEntityRenderColor(npc.m_iWearable3, 100, 0, 100, 255);
 
 		npc.m_iWearable4 = npc.EquipItem("head", "models/workshop/player/items/soldier/sum23_stealth_bomber_style1/sum23_stealth_bomber_style1.mdl");
 		SetEntProp(npc.m_iWearable4, Prop_Send, "m_nSkin", 1);
-		SetEntityRenderColor(npc.m_iWearable4, 200, 0, 200, 255);
+		SetEntityRenderColor(npc.m_iWearable4, 140, 0, 140, 255);
 
 		npc.m_iWearable5 = npc.EquipItem("head", "models/workshop/player/items/soldier/hwn2021_war_dog/hwn2021_war_dog.mdl");
 		SetEntProp(npc.m_iWearable5, Prop_Send, "m_nSkin", 1);
