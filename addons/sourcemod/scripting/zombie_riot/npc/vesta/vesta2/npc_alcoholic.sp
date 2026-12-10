@@ -49,7 +49,12 @@ static const char g_MeleeAttackSounds[][] = {
 };
 
 static const char g_ChugSounds[][] = {
-	"vo/taunts/engy/eng_guzzle_02.wav",
+	"vo/taunts/engy/eng_guzzle_02.mp3",
+};
+
+static const char g_LaughSounds[][] = {
+	"vo/demoman_laughhappy01.mp3",
+	"vo/demoman_laughhappy02.mp3",
 };
 
 static const char g_MeleeHitSounds[][] = {
@@ -62,6 +67,7 @@ void Vestan_Alcoholic_OnMapStart_NPC()
 	for (int i = 0; i < (sizeof(g_DeathSounds));	   i++) { PrecacheSound(g_DeathSounds[i]);	   }
 	for (int i = 0; i < (sizeof(g_HurtSounds));		i++) { PrecacheSound(g_HurtSounds[i]);		}
 	for (int i = 0; i < (sizeof(g_ChugSounds));		i++) { PrecacheSound(g_ChugSounds[i]);		}
+	for (int i = 0; i < (sizeof(g_LaughSounds));		i++) { PrecacheSound(g_LaughSounds[i]);		}
 	for (int i = 0; i < (sizeof(g_IdleAlertedSounds)); i++) { PrecacheSound(g_IdleAlertedSounds[i]); }
 	for (int i = 0; i < (sizeof(g_MeleeAttackSounds)); i++) { PrecacheSound(g_MeleeAttackSounds[i]); }
 	for (int i = 0; i < (sizeof(g_MeleeHitSounds)); i++) { PrecacheSound(g_MeleeHitSounds[i]); }
@@ -78,9 +84,9 @@ void Vestan_Alcoholic_OnMapStart_NPC()
 }
 
 
-static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team)
+static any ClotSummon(int client, float vecPos[3], float vecAng[3], int team,  const char[] data)
 {
-	return Vestan_Alcoholic(vecPos, vecAng, team);
+	return Vestan_Alcoholic(vecPos, vecAng, team, data);
 }
 methodmap Vestan_Alcoholic < CClotBody
 {
@@ -122,7 +128,11 @@ methodmap Vestan_Alcoholic < CClotBody
 
 	public void PlayDrinkSound() 
 	{
-		EmitSoundToAll(g_ChugSounds[GetRandomInt(0, sizeof(g_ChugSounds) - 1)], this.index, SNDCHAN_VOICE, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME);
+		EmitSoundToAll(g_ChugSounds[GetRandomInt(0, sizeof(g_ChugSounds) - 1)], this.index, SNDCHAN_AUTO, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME, 125);
+	}
+	public void PlayLaughSound() 
+	{
+		EmitSoundToAll(g_LaughSounds[GetRandomInt(0, sizeof(g_LaughSounds) - 1)], this.index, SNDCHAN_STATIC, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME);
 	}
 	property float m_flAbilityDuration
 	{
@@ -130,7 +140,7 @@ methodmap Vestan_Alcoholic < CClotBody
 		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][6] = TempValueForProperty; }
 	}
 	
-	public Vestan_Alcoholic(float vecPos[3], float vecAng[3], int ally)
+	public Vestan_Alcoholic(float vecPos[3], float vecAng[3], int ally, const char[] data)
 	{
 		Vestan_Alcoholic npc = view_as<Vestan_Alcoholic>(CClotBody(vecPos, vecAng, "models/player/demo.mdl", "1.0", "5000", ally));
 		
@@ -210,7 +220,7 @@ public void Vestan_Alcoholic_ClotThink(int iNPC)
 	}
 	
 	npc.m_flSpeed = 200.0 + (50.0 * npc.m_flRangedSpecialDelay);
-	npc.m_flRangedArmor = 1.0 - (0.125 * npc.m_flRangedSpecialDelay);
+	npc.m_flRangedArmor = 1.125 - (0.125 * npc.m_flRangedSpecialDelay);
 	if(npc.m_flRangedArmor < 0.25)
 	{
 		npc.m_flRangedArmor = 0.25;
@@ -240,17 +250,18 @@ public void Vestan_Alcoholic_ClotThink(int iNPC)
 					npc.SetLayerCycle(layer, 0.5);
 					npc.SetLayerPlaybackRate(layer, 1.5);
 				}
-				npc.m_flMeleeArmor = 0.5;
-				npc.m_flRangedArmor = 0.5;	
+				npc.PlayDrinkSound();
+				npc.m_flMeleeArmor = 0.25;
+				npc.m_flRangedArmor = 0.25;	
 				npc.StopPathing();
+				npc.m_flNextMeleeAttack = GetGameTime(npc.index) + 99.99;
 				npc.m_flAbilityDuration = GetGameTime(npc.index) + 1.0;
-				npc.m_iState = 1;
+				npc.m_iState = 1;			
 			}
 			case 1:
 			{
 				if(npc.m_flAbilityDuration < GetGameTime(npc.index))
 				{
-					npc.PlayGetOffCarSound();
 					int layer = npc.FindGestureLayerBySequence(npc.LookupSequence("layer_taunt_cheers_demo"));
 					if(layer != -1)
 						npc.FastRemoveLayer(layer);//stop taunting you piece of shit
@@ -258,14 +269,12 @@ public void Vestan_Alcoholic_ClotThink(int iNPC)
 					int woohoo = npc.AddGestureViaSequence("layer_taunt_woohoo");
 					if(woohoo != -1)
 					{
-						npc.SetLayerCycle(layer, 0.1);
+						npc.SetLayerCycle(layer, 0.01);
 						npc.SetLayerPlaybackRate(layer, 1.5);
 					}
-					
-					npc.PlayDrinkSound();
-
+					npc.PlayLaughSound();
 					npc.m_iState = 2;
-					npc.m_flAbilityDuration = GetGameTime(npc.index) + 0.5;
+					npc.m_flAbilityDuration = GetGameTime(npc.index) + 1.0;
 					npc.m_flSpeed = 0.0;
 				}		
 			}
@@ -283,7 +292,8 @@ public void Vestan_Alcoholic_ClotThink(int iNPC)
 					npc.m_iAmmo--;
 					npc.m_flMeleeArmor = 1.0;
 					npc.m_flRangedArmor = 1.0;	
-					npc.m_flNextRangedAttack < GetGameTime(npc.index) + 3.5;
+					npc.m_flNextMeleeAttack = GetGameTime(npc.index) + 0.15;
+					npc.m_flNextRangedAttack = GetGameTime(npc.index) + 3.5;
 				}
 			}
 		}
