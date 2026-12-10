@@ -1292,7 +1292,8 @@ static Action Castellan_OnTakeDamage(int victim, int &attacker, int &inflictor, 
 		{
 			b_ThisEntityIgnoredByOtherNpcsAggro[npc.index] = true;
 
-			ReviveAll(true);
+			// never do ReviveAll within a damage hook
+			ReviveAll_Delayed(true);
 
 			npc.m_flTimeSinceHasBeenHurt = GetGameTime() + 36.0;
 			RaidModeTime += 900.0;
@@ -1984,7 +1985,7 @@ static int Man_Work(Castellan npc, float gameTime, float VecSelfNpc[3], float ve
 									if(IsInvuln(targetTrace) && !HasSpecificBuff(targetTrace, "Solid Stance"))
 									{
 										Knocked = true;
-										Custom_Knockback(npc.index, targetTrace, 1200.0, true);
+										Custom_Knockback(npc.index, targetTrace, 600.0, true);
 									}
 									if(!HasSpecificBuff(targetTrace, "Fluid Movement"))
 									{
@@ -1995,7 +1996,7 @@ static int Man_Work(Castellan npc, float gameTime, float VecSelfNpc[3], float ve
 								}
 								
 								if(!Knocked && !HasSpecificBuff(targetTrace, "Solid Stance"))
-									Custom_Knockback(npc.index, targetTrace, 500.0, true);
+									Custom_Knockback(npc.index, targetTrace, 250.0, true);
 								if(fl_ruina_battery[npc.index] >= fl_ruina_battery_max[npc.index])
 								{
 									float BombPos[3];

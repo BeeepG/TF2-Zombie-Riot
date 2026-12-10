@@ -17,6 +17,11 @@ stock bool Damage_Modifiy(int victim, int &attacker, int &inflictor, float &dama
 	if(inflictor > 0 && inflictor < MAXENTITIES && i_IsVehicle[inflictor] == 2)
 		attacker = Vehicle_Driver(inflictor);
 #endif
+
+	if(attacker < 0)
+	{
+		attacker = 0;
+	}
 	
 	if(Damage_AnyVictim(victim, attacker, inflictor, damage, damagetype, weapon))
 		return true;
@@ -337,7 +342,7 @@ stock bool Damage_PlayerVictim(int victim, int &attacker, int &inflictor, float 
 	if(!CheckInHud())
 	{
 		// Reduce damage taken as new players in extreme difficulties
-		if(Level[victim] >= 0 && Level[victim] <= 10 && Database_IsCached(victim))
+		if(Level[victim] >= 0 && Level[victim] <= 9 && Database_IsCached(victim))
 		{
 			int rank = Waves_GetLevel();
 			if(rank < 5)
@@ -1575,7 +1580,7 @@ static stock float NPC_OnTakeDamage_Equipped_Weapon_Logic(int victim, int &attac
         case WEAPON_KIT_OMEGA_GAUSS:
         {
             if(!CheckInHud())
-            KitOmega_NPCTakeDamage_Gauss(attacker, victim, damage, weapon);
+           	 KitOmega_NPCTakeDamage_Gauss(attacker, victim, damage, weapon);
         }
         case WEAPON_KIT_PURGE_ANNAHILATOR:
         {

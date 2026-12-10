@@ -320,10 +320,10 @@ enum struct ItemInfo
 	//	kv.GetString(buffer, this.WeaponSoundOverrideString, sizeof(buffer));
 
 		Format(buffer, sizeof(buffer), "%smodel_weapon_override", prefix);
-		kv.GetString(buffer, this.WeaponModelOverride, sizeof(buffer));
+		kv.GetString(buffer, this.WeaponModelOverride, sizeof(this.WeaponModelOverride));
 
 		Format(buffer, sizeof(buffer), "%sweapon_hud_extra", prefix);
-		kv.GetString(buffer, this.WeaponHudExtra, sizeof(buffer));
+		kv.GetString(buffer, this.WeaponHudExtra, sizeof(this.WeaponHudExtra));
 		
 		Format(buffer, sizeof(buffer), "%sweapon_vmt_setting", prefix);
 		this.WeaponVMTExtraSetting	= view_as<bool>(kv.GetNum(buffer, -1));
@@ -510,6 +510,10 @@ enum struct ItemInfo
 
 		Format(buffer, sizeof(buffer), "%sweapon_archetype", prefix);
 		this.WeaponArchetype			= kv.GetNum(buffer, 0);
+		if(this.WeaponArchetype < 0 || this.WeaponArchetype >= sizeof(ItemArchetype))
+		{
+			this.WeaponArchetype = 0;
+		}
 
 		Format(buffer, sizeof(buffer), "%sweapon_faction", prefix);
 		this.WeaponFaction1 = kv.GetNum(buffer);
@@ -674,6 +678,7 @@ static Item LastBoughtWeapon[MAXPLAYERS];
 
 static bool HasMultiInSlot[MAXPLAYERS][6];
 static Function HolsterFunc[MAXPLAYERS] = {INVALID_FUNCTION, ...};
+static bool HasBlacklistOrWhitelist;
 
 bool IsInLoadoutMenu(int client)
 {
@@ -847,7 +852,7 @@ stock float CooldownReductionAmount(int client)
 		Cooldown *= 0.75;
 	}
 	if(i_CurrentEquippedPerk[client] & PERK_ENERGY_DRINK)
-		Cooldown *= 0.85;
+		Cooldown *= 0.8;
 	if(i_CurrentEquippedPerk[client] & PERK_ENERGY_DRINK_X)
 		Cooldown *= 0.6;
 		
@@ -1187,6 +1192,8 @@ void Store_ConfigSetup()
 	if(buffer[0])
 		whitecount = ExplodeString(buffer, ",", whitelist, sizeof(whitelist), sizeof(whitelist[]));
 	
+	HasBlacklistOrWhitelist = (whitecount > 0 || blackcount > 0);
+	
 	kv.GotoFirstSubKey();
 	do
 	{
@@ -1208,7 +1215,7 @@ static Action AutoSaveTime(Handle timer, int client)
 {
 	int user = client + 1;
 	if(user > MaxClients)
-		user = client;
+		user = 1;
 	
 	AutoSaveTimer = CreateTimer(10.0, AutoSaveTime, user);
 
@@ -1224,7 +1231,7 @@ static void ConfigSetup(int section, KeyValues kv, int hiddenType, bool noKits, 
 	bool isItem = cost >= 0;
 	
 	char buffer[128], buffers[12][32];
-
+	
 	Item item;
 	item.Section = section;
 	item.Level = kv.GetNum("level");
@@ -1951,6 +1958,10 @@ void Store_BuyNamedItem(int client, const char name[64], bool free)
 				int base = info.Cost;
 				ItemCost(client, item, info.Cost);
 
+				// Don't try to buy an item we already own
+				if (item.Owned[client] > 0)
+					return;
+				
 				if(info.Cost > 0 && free)
 					return;
 				
@@ -2145,7 +2156,8 @@ void Store_ResetClient(int client)
 		StarterCashMode[client] = false;
 	}
 	static Item item;
-	int length = StoreItems.Length;
+	// Clients can connect before the store configuration has been loaded.
+	int length = StoreItems ? StoreItems.Length : 0;
 	for(int i; i<length; i++)
 	{
 		StoreItems.GetArray(i, item);
@@ -5314,7 +5326,7 @@ static void LoadoutPage(int client, bool last = false)
 	
 	char buffer[64];
 	
-	if(!CvarDisableAutoLoadouts.BoolValue)
+	if(AutoLoadouts_IsEnabled())
 	{
 		Format(buffer, sizeof(buffer), "[%T]", "Autoloadout Page", client);
 		menu.AddItem("-123", buffer, ITEMDRAW_DEFAULT);
@@ -8316,4 +8328,9 @@ int Store_GetClientWeaponEntityFromStoreIndex(int client, int index)
 	}
 	
 	return -1;
+}
+
+bool Store_HasBlacklistOrWhitelist()
+{
+	return HasBlacklistOrWhitelist;
 }

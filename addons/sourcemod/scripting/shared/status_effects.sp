@@ -1299,7 +1299,9 @@ void StatusEffects_HudHurt(int victim, int attacker, char[] Debuff_Adder_left, c
 
 			if(!Apply_MasterStatusEffect.Positive)
 			{
-				Format(Debuff_Adder_left, SizeOfChar, "%s%s", HudDisplayCustom, Debuff_Adder_left);
+				//is owner to see debuff
+				if((attacker > 0 && Apply_StatusEffect.TotalOwners[attacker]) || victim == attacker || GetTeam(victim) == TFTeam_Red || victim <= MaxClients)
+					Format(Debuff_Adder_left, SizeOfChar, "%s%s", HudDisplayCustom, Debuff_Adder_left);
 			}
 			else
 			{
@@ -1310,7 +1312,8 @@ void StatusEffects_HudHurt(int victim, int attacker, char[] Debuff_Adder_left, c
 		{
 			if(!Apply_MasterStatusEffect.Positive)
 			{
-				Format(Debuff_Adder_left, SizeOfChar, "%s%s", Apply_MasterStatusEffect.HudDisplay, Debuff_Adder_left);
+				if((attacker > 0 && Apply_StatusEffect.TotalOwners[attacker]) || victim == attacker || GetTeam(victim) == TFTeam_Red || victim <= MaxClients)
+					Format(Debuff_Adder_left, SizeOfChar, "%s%s", Apply_MasterStatusEffect.HudDisplay, Debuff_Adder_left);
 			}
 			else
 			{
@@ -4871,19 +4874,6 @@ void StatusEffects_WeaponSpecific_VisualiseOnly()
 	data.SlotPriority				= 0; //if its higher, then the lower version is entirely ignored.
 	StatusEffect_AddGlobal(data);
 
-	strcopy(data.BuffName, sizeof(data.BuffName), "Specter's Aura");
-	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "₪");
-	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), ""); //dont display above head, so empty
-	//-1.0 means unused
-	data.DamageTakenMulti 			= -1.0;
-	data.DamageDealMulti			= -1.0;
-	data.MovementspeedModif			= 0.6;
-	data.Positive 					= false;
-	data.ShouldScaleWithPlayerCount = false;
-	data.Slot						= 0; //0 means ignored
-	data.SlotPriority				= 0; //if its higher, then the lower version is entirely ignored.
-	StatusEffect_AddGlobal(data);
-	
 	strcopy(data.BuffName, sizeof(data.BuffName), "Abyssal Skills");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "✣");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), ""); //dont display above head, so empty
