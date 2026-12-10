@@ -731,6 +731,7 @@ void NPC_ConfigSetup()
 	Vestan_Ripper_OnMapStart_NPC();
 	Vestan_Hospitality_OnMapStart_NPC();
 	Vestan_Road_Block_OnMapStart_NPC();
+	Vestan_Alcoholic_OnMapStart_NPC();
 
 //special
 	Invisible_TRIGGER_OnMapStart_NPC();//It is currently used as a trigger for the Vesta Factory.
@@ -2506,6 +2507,7 @@ Action NpcSpecificOnTakeDamage(int victim, int &attacker, int &inflictor, float 
 #include "npc/vesta/vesta2/npc_shortstabber.sp"
 #include "npc/vesta/vesta2/npc_vestan_hospitality.sp"
 #include "npc/vesta/vesta2/npc_roadblock.sp"
+#include "npc/vesta/vesta2/npc_alcoholic.sp"
 
 //Matrix Enemies
 #include "npc/matrix/15/npc_agentalan.sp"
