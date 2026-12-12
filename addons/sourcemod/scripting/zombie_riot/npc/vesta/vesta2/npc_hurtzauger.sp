@@ -21,7 +21,7 @@ static const char g_IdleAlertedSounds[][] = {
 	"vo/taunts/medic_taunts06.mp3",
 	"vo/taunts/medic_taunts12.mp3",
 	"vo/taunts/medic_taunts14.mp3",
-	"vo/taunts/medic_taunts15.mp3"
+	"vo/taunts/medic_taunts15.mp3",
 	")vo/medic_specialcompleted07.mp3",
 	")vo/medic_specialcompleted08.mp3",
 	")vo/medic_specialcompleted09.mp3",
@@ -280,7 +280,7 @@ static void Vestan_Hurtzauger_NPCDeath(int entity)
 
 static int Vestan_HurtzaugerSelfDefense(Vestan_Hurtzauger npc, float gameTime, float distance)
 {
-	if(npc.m_flAttackHappens && npc.m_iAmmo > 0 && npc.Anger = true;)
+	if(npc.m_flAttackHappens && npc.m_iAmmo > 0 && npc.Anger == true)
 	{
 		if(!npc.m_flAttackHappens)
 		{
@@ -362,12 +362,12 @@ static void Vestan_Hurtzauger_Rocket_Particle_StartTouch(int entity, int target)
 		for(int i; i < i_MaxcountNpcTotal; i++)
 		{
 			int healed = EntRefToEntIndexFast(i_ObjectsNpcsTotal[i]);
-			if(healed != npc.index && healed != INVALID_ENT_REFERENCE && IsValidAlly(npc.index, healed))
+			if(healed != owner && healed != INVALID_ENT_REFERENCE && IsValidAlly(owner, healed))
 			{
 				float vecAlly[3], VecTargetHit[3]; WorldSpaceCenter(target, VecTargetHit);
 				WorldSpaceCenter(healed, vecAlly);
 				if(GetVectorDistance(vecAlly, VecTargetHit, true) < 100.0 * 100.0)
-					ApplyStatusEffect(npc.index, healed, "Taurine", 3.0);
+					ApplyStatusEffect(owner, healed, "Taurine", 3.0);
 			}
 		}
 

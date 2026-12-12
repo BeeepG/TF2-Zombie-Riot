@@ -246,7 +246,7 @@ static void Vestan_Ammo_Supplier_ClotThink(int iNPC)
 		float vecTarget[3]; WorldSpaceCenter(npc.m_iTarget, vecTarget);
 		float VecSelfNpc[3]; WorldSpaceCenter(npc.index, VecSelfNpc);
 		float flDistanceToTarget = GetVectorDistance(vecTarget, VecSelfNpc, true);
-		switch(Vestan_Ammo_Supplier_Work(npc, GetGameTime(npc.index)))
+		switch(Vestan_Ammo_Supplier_Work(npc, GetGameTime(npc.index),flDistanceToTarget))
 		{
 			case 0:
 			{
@@ -311,13 +311,13 @@ static void Vestan_Ammo_Supplier_ClotThink(int iNPC)
 				float VecSelfNpc2[3]; WorldSpaceCenter(npc.index, VecSelfNpc2);
 				WorldSpaceCenter(entity, vecTarget2);
 				if(GetVectorDistance(vecTarget2, VecSelfNpc2, true) < 200.0 * 200.0)
-					i_GunAmmo[client] += 1;
+					i_GunAmmo[vecTarget2] += 1;
 			}
 		}
 	}
 }
 
-static int Vestan_Ammo_Supplier_Work(Vestan_Ammo_Supplier npc, float gameTime)
+static int Vestan_Ammo_Supplier_Work(Vestan_Ammo_Supplier npc, float gameTime, float distance)
 {
 	//Ranged units will behave differently.
 	//Get the closest visible target via distance checks, not via pathing check.
@@ -340,18 +340,18 @@ static int Vestan_Ammo_Supplier_Work(Vestan_Ammo_Supplier npc, float gameTime)
 					if(npc.DoSwingTrace(swingTrace, npc.m_iTarget)) //Big range, but dont ignore buildings if somehow this doesnt count as a raid to be sure.
 					{
 									
-						target = TR_GetEntityIndex(swingTrace);	
+						npc.m_iTarget = TR_GetEntityIndex(swingTrace);	
 						
 						float vecHit[3];
 						TR_GetEndPosition(vecHit, swingTrace);
 						
-						if(IsValidEnemy(npc.index, target))
+						if(IsValidEnemy(npc.index, npc.m_iTarget))
 						{
 							float damageDealt = 20.0;
-							if(ShouldNpcDealBonusDamage(target))
+							if(ShouldNpcDealBonusDamage(npc.m_iTarget))
 								damageDealt *= 1.5;
 
-							SDKHooks_TakeDamage(target, npc.index, npc.index, damageDealt, DMG_CLUB, -1, _, vecHit);
+							SDKHooks_TakeDamage(npc.m_iTarget, npc.index, npc.index, damageDealt, DMG_CLUB, -1, _, vecHit);
 
 							// Hit sound
 							npc.PlayMeleeHitSound();
