@@ -98,16 +98,6 @@ methodmap Vestan_Ammo_Supplier < CClotBody
 		EmitSoundToAll(g_HealSound, this.index, SNDCHAN_STATIC, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME - 0.1, 110);
 	}
 	
-	property float m_flArmorToGive
-	{
-		public get()							{ return fl_AbilityOrAttack[this.index][0]; }
-		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][0] = TempValueForProperty; }
-	}
-	property float m_flExtraArmorResist
-	{
-		public get()							{ return fl_AbilityOrAttack[this.index][1]; }
-		public set(float TempValueForProperty) 	{ fl_AbilityOrAttack[this.index][1] = TempValueForProperty; }
-	}
 	property float m_flLootTheEnemy
 	{
 		public get()							{ return fl_AbilityOrAttack[this.index][2]; }
@@ -150,10 +140,9 @@ methodmap Vestan_Ammo_Supplier < CClotBody
 		npc.StartPathing();
 		npc.m_flSpeed = 280.0;
 		Is_a_Medic[npc.index] = true;
-		npc.m_flArmorToGive = 25.0;
-		npc.m_flExtraArmorResist = 0.75;
 		npc.m_flLootTheEnemy = 0.0;
 		
+		/*
 		//Maybe used for special waves
 		static char countext[20][1024];
 		int count = ExplodeString(data, ";", countext, sizeof(countext), sizeof(countext[]));
@@ -171,7 +160,7 @@ methodmap Vestan_Ammo_Supplier < CClotBody
 				npc.m_flExtraArmorResist = StringToFloat(countext[i]);
 			}
 		}
-		
+		*/
 		int skin = 1;
 		SetEntProp(npc.index, Prop_Send, "m_nSkin", skin);
 
