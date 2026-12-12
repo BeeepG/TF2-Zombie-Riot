@@ -151,14 +151,14 @@ methodmap Vestan_Alcoholic < CClotBody
 		if(iActivity > 0) npc.StartActivity(iActivity);
 		
 		npc.m_flNextMeleeAttack = 0.0;
-        npc.m_flNextRangedAttack = GetGameTime(npc.index) + 1.5;
+		npc.m_flNextRangedAttack = GetGameTime(npc.index) + 1.5;
 		npc.m_flRangedSpecialDelay = 1.0;
 		
 		npc.m_iBleedType = BLEEDTYPE_NORMAL;
 		npc.m_iStepNoiseType = STEPSOUND_NORMAL;	
 		npc.m_iNpcStepVariation = STEPTYPE_NORMAL;
 
-        npc.m_iMaxAmmo = 4;
+		npc.m_iMaxAmmo = 4;
 
 		func_NPCDeath[npc.index] = view_as<Function>(Vestan_Alcoholic_NPCDeath);
 		func_NPCOnTakeDamage[npc.index] = view_as<Function>(Vestan_Alcoholic_OnTakeDamage);
@@ -173,7 +173,7 @@ methodmap Vestan_Alcoholic < CClotBody
 		}
 		npc.m_iAmmo = npc.m_iMaxAmmo;
 
-        ApplyStatusEffect(npc.index, npc.index, "Ammo_TM Visualization", 999.0);
+		ApplyStatusEffect(npc.index, npc.index, "Ammo_TM Visualization", 999.0);
 		
 		npc.StartPathing();
 		npc.m_flSpeed = 200.0;
@@ -238,9 +238,9 @@ public void Vestan_Alcoholic_ClotThink(int iNPC)
 		npc.m_flGetClosestTargetTime = GetGameTime(npc.index) + GetRandomRetargetTime();
 	}
 
-    if(npc.m_iAmmo > 0 && npc.m_flNextRangedAttack < GetGameTime(npc.index))
-    {
-        switch(npc.m_iState)
+	if(npc.m_iAmmo > 0 && npc.m_flNextRangedAttack < GetGameTime(npc.index))
+	{
+		switch(npc.m_iState)
 		{
 			case 0:
 			{
@@ -297,7 +297,7 @@ public void Vestan_Alcoholic_ClotThink(int iNPC)
 				}
 			}
 		}
-    }
+	}
 
 	if(npc.m_iAmmo <= 0)
 	{
