@@ -66,6 +66,9 @@ static void ClotPrecache()
 
 static any ClotSummon(int client, float vecPos[3], float vecAng[3], int ally, const char[] data)
 {
+	vecAng[0]=0.0;
+	vecAng[1]=0.0;
+	vecAng[2]=0.0;
 	return Vestan_Ammo_Supplier(vecPos, vecAng, ally, data);
 }
 
@@ -89,7 +92,7 @@ methodmap Vestan_Ammo_Supplier < CClotBody
 	{
 		EmitSoundToAll(g_DeathSounds[GetRandomInt(0, sizeof(g_DeathSounds) - 1)], this.index, SNDCHAN_VOICE, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME);
 	}
-	public void PlayRangeSound()
+	public void PlayMeleeSound()
 	{
 		EmitSoundToAll(g_RangeAttackSounds, this.index, SNDCHAN_STATIC, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME);
 	}
@@ -180,8 +183,17 @@ methodmap Vestan_Ammo_Supplier < CClotBody
 		SetEntProp(npc.m_iWearable5, Prop_Send, "m_nSkin", skin);
 		SetEntProp(npc.m_iWearable6, Prop_Send, "m_nSkin", skin);
 
-		npc.m_iWearable4 = npc.EquipItemSeperate("models/buildables/dispenser_light.mdl",_,1,1.5,_,true);
-		SetEntityRenderColor(npc.m_iWearable4, 100, 100, 100, 255);
+		npc.m_iWearable4 = npc.EquipItemSeperate("models/buildables/dispenser_light.mdl",_,1,0.75,_,true);
+
+		float Vec[3], Ang[3]={0.0,0.0,0.0};
+		Ang[0] = -90.0;
+		Ang[1] = -90.0;
+		Ang[2] = 0.0;
+		GetAbsOrigin(npc.m_iWearable4, Vec);
+		Vec[0] += 0.0;
+		Vec[1] += 0.0;
+		Vec[2] += -20.0;
+		TeleportEntity(npc.m_iWearable4, Vec, Ang, NULL_VECTOR);
 		SetVariantString("!activator");
 		AcceptEntityInput(npc.m_iWearable4, "SetParent", npc.index);
 		SetVariantString("flag");
@@ -311,7 +323,12 @@ static void Vestan_Ammo_Supplier_ClotThink(int iNPC)
 				float VecSelfNpc2[3]; WorldSpaceCenter(npc.index, VecSelfNpc2);
 				WorldSpaceCenter(entity, vecTarget2);
 				if(GetVectorDistance(vecTarget2, VecSelfNpc2, true) < 200.0 * 200.0)
-					i_GunAmmo[vecTarget2] += 1;
+				{	
+					if(i_GunAmmo[entity] < i_GunAmmoMAX[entity]) //don't overcharge its ammo
+					{
+						i_GunAmmo[entity] += 1;
+					}
+				}		
 			}
 		}
 	}
@@ -354,7 +371,7 @@ static int Vestan_Ammo_Supplier_Work(Vestan_Ammo_Supplier npc, float gameTime, f
 							SDKHooks_TakeDamage(npc.m_iTarget, npc.index, npc.index, damageDealt, DMG_CLUB, -1, _, vecHit);
 
 							// Hit sound
-							npc.PlayMeleeHitSound();
+							//npc.PlayMeleeHitSound();
 						} 
 					}
 					delete swingTrace;

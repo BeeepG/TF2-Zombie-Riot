@@ -5894,6 +5894,14 @@
 	{
 		"en"	"Alcoholic"
 	}
+	"Replenisher"
+	{
+		"en"	"Replenisher"
+	}
+	"Hurtzauger"
+	{
+		"en"	"Hurtzauger"
+	}
 	"0h No it's Not Fair"
 	{
 		"en"	"=Failed name="

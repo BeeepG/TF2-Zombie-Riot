@@ -280,28 +280,19 @@ static void Vestan_Hurtzauger_NPCDeath(int entity)
 
 static int Vestan_HurtzaugerSelfDefense(Vestan_Hurtzauger npc, float gameTime, float distance)
 {
-	if(npc.m_flAttackHappens && npc.m_iAmmo > 0 && npc.Anger == true)
+	if(npc.m_iAmmo > 0 && npc.Anger == true)
 	{
-		if(!npc.m_flAttackHappens)
-		{
-			npc.m_flAttackHappens=gameTime + 2.0;
-			npc.AddGesture("ACT_MP_RELOAD_STAND_PRIMARY", true,_,_,0.5);
-			npc.m_flAttackHappenswillhappen=false;
-			npc.Anger = false;
-			npc.PlayReloadSound();
-		}
-		if(gameTime > npc.m_flAttackHappens)
-		{
-			npc.m_iAmmo = npc.m_iMaxAmmo;
-			npc.m_flAttackHappens=0.0;
-		}
+		npc.m_flNextRangedAttack = gameTime+2.0;
+		npc.AddGesture("ACT_MP_RELOAD_STAND_PRIMARY", true,_,_,0.5);
+		npc.Anger = false;
+		npc.PlayReloadSound();
 		return 1;
 	}
 	float vecTarget[3]; WorldSpaceCenter(npc.m_iTarget, vecTarget);
-	if(distance < (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 12.0) || npc.m_flAttackHappenswillhappen)
+	if(distance < (NORMAL_ENEMY_MELEE_RANGE_FLOAT_SQUARED * 12.0))
 	{
 		int Enemy_I_See = Can_I_See_Enemy(npc.index, npc.m_iTarget);
-		if((gameTime > npc.m_flNextRangedAttack && IsValidEnemy(npc.index, Enemy_I_See)) || npc.m_flAttackHappenswillhappen)
+		if((gameTime > npc.m_flNextRangedAttack && IsValidEnemy(npc.index, Enemy_I_See)))
 		{
 			npc.AddGesture("ACT_MP_ATTACK_STAND_PRIMARY", true);
 			npc.PlayRangeSound();
@@ -323,7 +314,6 @@ static int Vestan_HurtzaugerSelfDefense(Vestan_Hurtzauger npc, float gameTime, f
 			}
 
 			npc.m_flNextRangedAttack=gameTime+1.5;
-			npc.m_flAttackHappenswillhappen = true;
 			
 			if(!npc.m_iAmmo)
 			{
