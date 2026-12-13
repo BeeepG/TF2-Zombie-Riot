@@ -186,19 +186,22 @@ methodmap Vestan_Ammo_Supplier < CClotBody
 		npc.m_iWearable4 = npc.EquipItemSeperate("models/buildables/dispenser_light.mdl",_,1,0.75,_,true);
 
 		float Vec[3], Ang[3]={0.0,0.0,0.0};
-		Ang[0] = -90.0;
+		Ang[0] = 90.0;
 		Ang[1] = -90.0;
 		Ang[2] = 0.0;
 		GetAbsOrigin(npc.m_iWearable4, Vec);
+		/*
 		Vec[0] += 0.0;
-		Vec[1] += 0.0;
-		Vec[2] += -20.0;
+		Vec[1] -= 25.0;
+		Vec[2] += 0.0;
+		*/
 		TeleportEntity(npc.m_iWearable4, Vec, Ang, NULL_VECTOR);
+		SDKCall_SetLocalOrigin(npc.m_iWearable4, {0.0, 0.0, -25.0});
 		SetVariantString("!activator");
 		AcceptEntityInput(npc.m_iWearable4, "SetParent", npc.index);
 		SetVariantString("flag");
 		SetEntProp(npc.m_iWearable4, Prop_Send, "m_nSkin", skin);
-		AcceptEntityInput(npc.m_iWearable4, "SetParentAttachmentMaintainOffset"); 
+		//AcceptEntityInput(npc.m_iWearable4, "SetParentAttachmentMaintainOffset"); 
 		MakeObjectIntangeable(npc.m_iWearable4);
 		return npc;
 	}
