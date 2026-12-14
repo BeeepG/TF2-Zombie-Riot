@@ -734,6 +734,7 @@ void NPC_ConfigSetup()
 	Vestan_Alcoholic_OnMapStart_NPC();
 	Vestan_Ammo_Supplier_OnMapStart_NPC();
 	Vestan_Hurtzauger_OnMapStart_NPC();
+	Vestan_Unlicensed_Doctor_OnMapStart_NPC();
 
 //special
 	Invisible_TRIGGER_OnMapStart_NPC();//It is currently used as a trigger for the Vesta Factory.
@@ -2512,6 +2513,7 @@ Action NpcSpecificOnTakeDamage(int victim, int &attacker, int &inflictor, float 
 #include "npc/vesta/vesta2/npc_alcoholic.sp"
 #include "npc/vesta/vesta2/npc_replenisher.sp"
 #include "npc/vesta/vesta2/npc_hurtzauger.sp"
+#include "npc/vesta/vesta2/npc_unlicensed_doctor.sp"
 
 
 //Matrix Enemies

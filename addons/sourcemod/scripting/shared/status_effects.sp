@@ -3268,6 +3268,22 @@ void StatusEffects_Vesta()
 	data.SlotPriority				= 0; //if its higher, then the lower version is entirely ignored.
 	StatusEffect_AddGlobal(data);
 
+	strcopy(data.BuffName, sizeof(data.BuffName), "Sugar Rush");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "◫");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), ""); 
+	//-1.0 means unused
+	data.DamageTakenMulti 			= -1.0; 
+	data.DamageDealMulti			= -1.0; 
+	data.AttackspeedBuff			= 0.33;
+	data.MovementspeedModif			= 2.0;
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount = true;
+	data.ElementalLogic				= false;
+	data.HudDisplay_Func 			= INVALID_FUNCTION;
+	data.Slot						= 0; //0 means ignored
+	data.SlotPriority				= 0; //if its higher, then the lower version is entirely ignored.
+	StatusEffect_AddGlobal(data);
+
 	strcopy(data.BuffName, sizeof(data.BuffName), "Armor Melt");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "½");
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
