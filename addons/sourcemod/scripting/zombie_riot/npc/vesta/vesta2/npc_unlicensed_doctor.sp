@@ -48,7 +48,7 @@ static void ClotPrecache()
 	PrecacheSoundArray(g_IdleAlertedSounds);
 	PrecacheSoundArray(g_MeleeHitSounds);
 	PrecacheSoundArray(g_ChargeReadySounds);
-	PrecacheSound(g_MeleeAttackSounds);
+	PrecacheSoundArray(g_MeleeAttackSounds);
 	PrecacheModel("models/player/medic.mdl");
 }
 
@@ -79,7 +79,7 @@ methodmap Vestan_Unlicensed_Doctor < CClotBody
 	}
 	public void PlayMeleeSound()
 	{
-		EmitSoundToAll(g_MeleeAttackSounds, this.index, SNDCHAN_AUTO, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME);
+		EmitSoundToAll(g_MeleeAttackSounds[GetRandomInt(0, sizeof(g_MeleeAttackSounds) - 1)], this.index, SNDCHAN_AUTO, NORMAL_ZOMBIE_SOUNDLEVEL, _, NORMAL_ZOMBIE_VOLUME);
 	}
 	public void PlayMeleeHitSound() 
 	{
@@ -297,6 +297,14 @@ static void Vestan_Unlicensed_Doctor_NPCDeath(int entity)
 		npc.PlayDeathSound();	
 	ExpidonsaRemoveEffects(entity);
 	
+	if(IsValidEntity(npc.m_iWearable8))
+		RemoveEntity(npc.m_iWearable8);
+	if(IsValidEntity(npc.m_iWearable7))
+		RemoveEntity(npc.m_iWearable7);
+	if(IsValidEntity(npc.m_iWearable6))
+		RemoveEntity(npc.m_iWearable6);
+	if(IsValidEntity(npc.m_iWearable5))
+		RemoveEntity(npc.m_iWearable5);
 	if(IsValidEntity(npc.m_iWearable4))
 		RemoveEntity(npc.m_iWearable4);
 	if(IsValidEntity(npc.m_iWearable3))
@@ -343,7 +351,7 @@ static void Vestan_Unlicensed_Doctor_SelfDefense(Vestan_Unlicensed_Doctor npc, f
 						if(npc.m_iAmmo >0)
 						{
 							float Healamount = 500.0;
-							Healamount *= fl_Extra_Damage[npc.index]
+							Healamount *= fl_Extra_Damage[npc.index];
 							switch(npc.i_Mode)
 							{
 								case 0:

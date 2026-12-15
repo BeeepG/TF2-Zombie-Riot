@@ -5902,6 +5902,18 @@
 	{
 		"en"	"Hurtzauger"
 	}
+	"Unlicensed Doctor"
+	{
+		"en"	"Unlicensed Doctor"
+	}
+	"Doctor Sweet"
+	{
+		"en"	"Doctor Sweet"
+	}
+	"Pocket Medicine"
+	{
+		"en"	"Pocket Medicine"
+	}
 	"0h No it's Not Fair"
 	{
 		"en"	"=Failed name="
