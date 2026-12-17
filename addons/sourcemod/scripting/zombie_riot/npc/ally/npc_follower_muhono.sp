@@ -251,7 +251,7 @@ static void ClotThink(int iNPC)
 		
 		float flDistanceToTarget = GetVectorDistance(vecTarget, VecSelfNpc, true);
 		
-		switch(Muhono_Follower_Work(npc, GameTime, flDistanceToTarget))
+		switch(Muhono_Follower_Work(npc, gameTime, flDistanceToTarget))
 		{
 			case 0:
 			{
