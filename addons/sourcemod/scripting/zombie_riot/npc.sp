@@ -1154,6 +1154,8 @@ void NPC_ConfigSetup()
 	ReilaFollower_Setup();
 	Umbral_Automaton_OnMapStart_NPC();
 	OmegaFollower_Setup();
+
+	Muhono_Follower_Setup();
 	
 	VhxisFollower_Setup();
 	Shadow_FloweringDarkness_OnMapStart_NPC();
@@ -2790,3 +2792,6 @@ Action NpcSpecificOnTakeDamage(int victim, int &attacker, int &inflictor, float 
 #include "npc/construction/construction2/npc_lantean_drone_projectile.sp"
 #include "npc/construction/construction2/npc_starship_beacon.sp"
 #include "npc/construction/npc_dungeon_loot.sp"
+
+
+#include "npc/ally/npc_follower_muhono.sp"
