@@ -16,12 +16,6 @@ void ReilaFollower_Setup()
 	NPCId = NPC_Add(data);
 }
 
-
-int ReilaFollower_ID()
-{
-	return NPCId;
-}
-
 static any ClotSummon(int client, float vecPos[3], float vecAng[3])
 {
 	return ReilaFollower(vecPos, vecAng);
