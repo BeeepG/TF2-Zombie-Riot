@@ -1607,6 +1607,11 @@ static stock float NPC_OnTakeDamage_Equipped_Weapon_Logic(int victim, int &attac
 		{
 			Gunsaw_NPCTakeDamage(victim, attacker);
 		}
+		case WEAPON_KIT_DESERTER_CORE:
+		{
+			if(!CheckInHud())
+				Deserter_NPCTakeDamage_Melee(attacker, victim, damage, damagetype);
+		}
 	}
 #endif
 
