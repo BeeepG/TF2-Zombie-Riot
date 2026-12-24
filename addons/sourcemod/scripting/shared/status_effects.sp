@@ -286,6 +286,7 @@ void InitStatusEffects()
 	StatusEffects_NothingThere();
 
 	StatusEffects_NailgunTrap();
+	StatusEffects_MortarDebuff();
 }
 
 static int CategoryPage[MAXPLAYERS];
@@ -6566,6 +6567,18 @@ void StatusEffects_Explainelemental()
 	data.SlotPriority				= 0;
 	StatusEffect_AddGlobal(data);
 
+	strcopy(data.BuffName, sizeof(data.BuffName), "Upgradeable Building Explain");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), " ");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
+	//-1.0 means unused
+	data.DamageTakenMulti 			= -1.0;
+	data.DamageDealMulti			= -1.0;
+	data.MovementspeedModif			= -1.0;
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount = false;
+	data.Slot						= 0;
+	data.SlotPriority				= 0;
+	StatusEffect_AddGlobal(data);
 	
 	strcopy(data.BuffName, sizeof(data.BuffName), "Explain Building Cash");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), " ");
@@ -12419,6 +12432,23 @@ void StatusEffects_NailgunTrap()
 	data.DamageTakenMulti 			= -1.0;
 	data.DamageDealMulti			= -1.0;
 	data.MovementspeedModif			= 0.18;
+	data.Positive 					= false;
+	data.ShouldScaleWithPlayerCount = true;
+	data.Slot						= 0; //0 means ignored
+	data.SlotPriority				= 0; //if its higher, then the lower version is entirely ignored.
+	StatusEffect_AddGlobal(data);
+}
+
+void StatusEffects_MortarDebuff()
+{
+	StatusEffect data;
+	strcopy(data.BuffName, sizeof(data.BuffName), "Artillery Burns");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "⩕");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), ""); //dont display above head, so empty
+	//-1.0 means unused
+	data.DamageTakenMulti 			= 0.12;
+	data.DamageDealMulti			= -1.0;
+	data.MovementspeedModif			= -1.0;
 	data.Positive 					= false;
 	data.ShouldScaleWithPlayerCount = true;
 	data.Slot						= 0; //0 means ignored
