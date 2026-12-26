@@ -1,7 +1,7 @@
 #pragma semicolon 1
 #pragma newdecls required
 
-static int NPCId;
+
 
 static const char g_SliceAttackSounds[] = "weapons/knife_swing.wav";
 static const char g_SliceHitSounds[] = "npc/scanner/scanner_electric1.wav";
@@ -30,7 +30,6 @@ void Muhono_Follower_Setup()
 	data.Category = Type_Hidden;
 	data.Precache = ClotPrecache;
 	data.Func = ClotSummon;
-	NPCId = NPC_Add(data);
 }
 
 static void ClotPrecache()
@@ -41,12 +40,6 @@ static void ClotPrecache()
 	PrecacheSound(g_SliceHitSounds);
 	PrecacheSound(g_HealSound);
 	PrecacheModel("models/player/medic.mdl");
-}
-
-
-int Muhono_Follower_ID()
-{
-	return NPCId;
 }
 
 static any ClotSummon(int client, float vecPos[3], float vecAng[3])
@@ -715,7 +708,6 @@ static Action Timer_TestProjectileHitDetect(Handle timer, DataPack pack)
 		Zero(DoDamageActiveHereNemal);
 		Handle trace = TR_TraceHullFilterEx(OldPositionGet, NewPos, hullMin, hullMax, 1073741824, SliceDetectTargets, Projectile);
 		delete trace;
-		pack.Position--;
 		pack.Position--;
 		pack.Position--;
 		pack.Position--;
