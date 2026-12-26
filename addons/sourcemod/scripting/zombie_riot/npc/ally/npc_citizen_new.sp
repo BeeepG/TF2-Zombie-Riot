@@ -3638,6 +3638,8 @@ public void Citizen_ClotThink(int iNPC)
 
 							ApplyStatusEffect(npc.index, npc.index, "Healing Resolve", 7.0);
 							ApplyStatusEffect(npc.index, ally, "Healing Resolve", 7.0);
+							ApplyStatusEffect(npc.index, npc.index, "Healing Resolve Damage", 7.0);
+							ApplyStatusEffect(npc.index, ally, "Healing Resolve Damage", 7.0);
 							
 							if(ally <= MaxClients)
 								ClientCommand(ally, "playgamesound items/smallmedkit1.wav");
@@ -5277,7 +5279,15 @@ int BuildingAmountRebel(int rebel, int buildingType, int &buildingmax)
 				ActiveLimit++;
 		} 
 		case 2:
+		{
+
 			ActiveLimit = ObjectBarricade_Buildings(rebel);
+			if(ActiveLimit > 4)
+			{
+				ActiveLimit = 4;
+			}
+		}
+			
 		case 3:
 			ActiveLimit = Object_SupportBuildings(rebel);
 	}

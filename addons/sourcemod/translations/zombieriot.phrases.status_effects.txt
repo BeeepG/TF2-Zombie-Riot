@@ -1094,7 +1094,7 @@
 	}
 	"Healing Resolve Desc"
 	{
-		"en"	"Decreases damage taken by 5％, Increases damage dealt by 25％"
+		"en"	"Decreases damage taken by 5％, Increases damage dealt by 25％\n{crimson}You cannot give damage part of this buff to yourself."
 		"es"	"Reduce el daño recibido en un 5％.\nAumenta el daño hecho en un 25％."
 		"it"	"Diminuisce i danni subiti di 5％\nAumenta i danni inflitti di 25％"
 		"ko"	"받는 피해량이 5％ 감소합니다.\n공격 피해량이 25％ 증가합니다."
@@ -4182,5 +4182,25 @@
 	{
 		"en"	"Becomes a new host for The Mercenary on death."
 		"ko"	"사망 시 ''용병''의 새로운 숙주가 됩니다."
+	}
+	"Suction Slowdown"
+	{
+		"en"	"Suction Slowdown"
+		"ko"	"흡입 감속"
+	}
+	"Suction Slowdown Desc"
+	{
+		"en"	"Slows NPCs by 18％."
+		"ko"	"NPC의 이동 속도가 18％ 감소합니다."
+	}
+	"Artillery Burns"
+	{
+		"en"	"Artillery Burns"
+		"ko"	"포격 화상"
+	}
+	"Artillery Burns Desc"
+	{
+		"en"	"Increases damage taken by 12％."
+		"ko"	"받는 피해량이 12％ 증가합니다."
 	}
 }

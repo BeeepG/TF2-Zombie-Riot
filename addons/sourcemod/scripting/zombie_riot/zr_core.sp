@@ -24,7 +24,7 @@ public const int AmmoData[][] =
 	{ 0, 0 },			//N/A
 	{ 0, 0 },			//Primary
 	{ 0, 4222 },		//Secondary
-	{ 10, 50 },			//Metal
+	{ 10, 60 },			//Metal
 	{ 0, 0 },			//Ball
 	{ 0, 0 },			//Food
 	{ 0, 0 },			//Jar
@@ -343,7 +343,8 @@ enum
 	WEAPON_BURNINGTHUMB = 166,
 	WEAPON_RED_MIST = 167,
 	WEAPON_GUNSAW = 168,
-	WEAPON_OPERAMUTE = 169
+	WEAPON_OPERAMUTE = 169,
+	WEAPON_NAILGUN_TRAP = 170
 }
 
 enum

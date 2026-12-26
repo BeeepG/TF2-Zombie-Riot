@@ -284,6 +284,9 @@ void InitStatusEffects()
 	StatusEffects_Barracks();
 	StatusEffects_ManaRecharge();
 	StatusEffects_NothingThere();
+
+	StatusEffects_NailgunTrap();
+	StatusEffects_MortarDebuff();
 }
 
 static int CategoryPage[MAXPLAYERS];
@@ -4120,6 +4123,21 @@ void StatusEffects_SupportWeapons()
 	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), ""); //dont display above head, so empty
 	//-1.0 means unused
 	data.DamageTakenMulti 			= 0.95;
+	data.DamageDealMulti			= -1.0;
+	data.MovementspeedModif			= -1.0;
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount = false;
+	data.Slot						= 0; //0 means ignored
+	data.SlotPriority				= 0; //if its higher, then the lower version is entirely ignored.
+	StatusEffect_AddGlobal(data);
+
+	
+	//This is hidden.
+	strcopy(data.BuffName, sizeof(data.BuffName), "Healing Resolve Damage");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), ""); //dont display above head, so empty
+	//-1.0 means unused
+	data.DamageTakenMulti 			= -1.0;
 	data.DamageDealMulti			= 0.25;
 	data.MovementspeedModif			= -1.0;
 	data.Positive 					= true;
@@ -6548,6 +6566,18 @@ void StatusEffects_Explainelemental()
 	data.SlotPriority				= 0;
 	StatusEffect_AddGlobal(data);
 
+	strcopy(data.BuffName, sizeof(data.BuffName), "Upgradeable Building Explain");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), " ");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), "");
+	//-1.0 means unused
+	data.DamageTakenMulti 			= -1.0;
+	data.DamageDealMulti			= -1.0;
+	data.MovementspeedModif			= -1.0;
+	data.Positive 					= true;
+	data.ShouldScaleWithPlayerCount = false;
+	data.Slot						= 0;
+	data.SlotPriority				= 0;
+	StatusEffect_AddGlobal(data);
 	
 	strcopy(data.BuffName, sizeof(data.BuffName), "Explain Building Cash");
 	strcopy(data.HudDisplay, sizeof(data.HudDisplay), " ");
@@ -6843,7 +6873,6 @@ stock void NpcStats_PrimalFearChange(int victim, float AddBuff)
 	}
 	
 }
-
 
 void StatusEffects_XenoLab()
 {
@@ -12391,6 +12420,41 @@ static void NTTimerSpawnWarn(int entity, StatusEffect Apply_MasterStatusEffect, 
 
 	//spray particles
 }
+
+void StatusEffects_NailgunTrap()
+{
+	StatusEffect data;
+	strcopy(data.BuffName, sizeof(data.BuffName), "Suction Slowdown");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), ""); //dont display above head, so empty
+	//-1.0 means unused
+	data.DamageTakenMulti 			= -1.0;
+	data.DamageDealMulti			= -1.0;
+	data.MovementspeedModif			= 0.18;
+	data.Positive 					= false;
+	data.ShouldScaleWithPlayerCount = true;
+	data.Slot						= 0; //0 means ignored
+	data.SlotPriority				= 0; //if its higher, then the lower version is entirely ignored.
+	StatusEffect_AddGlobal(data);
+}
+
+void StatusEffects_MortarDebuff()
+{
+	StatusEffect data;
+	strcopy(data.BuffName, sizeof(data.BuffName), "Artillery Burns");
+	strcopy(data.HudDisplay, sizeof(data.HudDisplay), "⩕");
+	strcopy(data.AboveEnemyDisplay, sizeof(data.AboveEnemyDisplay), ""); //dont display above head, so empty
+	//-1.0 means unused
+	data.DamageTakenMulti 			= 0.12;
+	data.DamageDealMulti			= -1.0;
+	data.MovementspeedModif			= -1.0;
+	data.Positive 					= false;
+	data.ShouldScaleWithPlayerCount = true;
+	data.Slot						= 0; //0 means ignored
+	data.SlotPriority				= 0; //if its higher, then the lower version is entirely ignored.
+	StatusEffect_AddGlobal(data);
+}
+
 bool GurannteedForce;
 void ApplyNothingThereBuff(int victim)
 {

@@ -886,7 +886,7 @@ methodmap Twirl < CClotBody
 			music.Volume = 1.65;
 			music.Custom = true;
 			strcopy(music.Name, sizeof(music.Name), "Night life in Ruina");
-			strcopy(music.Artist, sizeof(music.Artist), "Grandpa Bard");
+			strcopy(music.Artist, sizeof(music.Artist), "Grandpa Bard {crimson}(ZR Original)");
 			Music_SetRaidMusic(music);	
 		}
 		
@@ -1211,7 +1211,7 @@ static void Twirl_Ion_OnHit(int entity, int victim, float damage, int weapon)
 	float dmg = fl_ion_passthrough_dmg;
 
 	if(ShouldNpcDealBonusDamage(victim))
-		dmg *= 3.0;
+		dmg *= 1.5;
 
 	SDKHooks_TakeDamage(victim, entity, entity, dmg, DMG_PLASMA, _, fl_ion_passthrough_vec); 
 }
@@ -2356,7 +2356,7 @@ static void ReplaceProjectileParticle(int projectile, const char[] particle_stri
 static float Modify_Damage(int Target, float damage)
 {
 	if(ShouldNpcDealBonusDamage(Target))
-		damage*=4.0;
+		damage*=2.0;
 
 	damage*=RaidModeScaling;
 
