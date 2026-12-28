@@ -365,7 +365,7 @@ public void DwellerCombineGiant_ClotThink(int iNPC)
 					npc.DispatchParticleEffect(npc.index, "mvm_soldier_shockwave", NULL_VECTOR, NULL_VECTOR, NULL_VECTOR, npc.FindAttachment("anim_attachment_LH"), PATTACH_POINT_FOLLOW, true);
 					
 					FireBullet(npc.index, npc.index, WorldSpaceVec, vecDir, 25.0, 150.0, DMG_CLUB, "bullet_tracer02_blue");
-					Custom_Knockback(npc.index, target, -150.0), true);
+					Custom_Knockback(npc.index, target, -150.0, true);
 				}
 			}
 			
