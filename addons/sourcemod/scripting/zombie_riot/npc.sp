@@ -935,6 +935,9 @@ void NPC_ConfigSetup()
 	AlminaRana_OnMapStart_NPC();
 	VoidedSquadleader_OnMapStart_NPC();
 	ChaosBrawler_OnMapStart_NPC();
+	RavenholmGrigori_OnMapStart_NPC();
+	DwellerCombineGiant_OnMapStart_NPC();
+	OriginalInfected_OnMapStart_NPC();
 
 	// Matrix
 	AgentAlan_OnMapStart_NPC();
@@ -2390,6 +2393,10 @@ Action NpcSpecificOnTakeDamage(int victim, int &attacker, int &inflictor, float 
 #include "npc/survival/void/npc_voided_khazaan.sp"
 #include "npc/survival/void/npc_voided_obuch.sp"
 #include "npc/survival/void/npc_voided_squadleader.sp"
+#include "npc/survival/more/npc_enemy_grigori.sp"
+#include "npc/survival/more/npc_dweller_combine_soldier_giant_swordsman.sp"
+#include "npc/survival/more/npc_original_infected.sp"
+
 
 #include "npc/survival/con2/almina/npc_inquisitor_trainee.sp"
 #include "npc/survival/con2/almina/npc_rana.sp"
