@@ -2,43 +2,47 @@
 #pragma newdecls required
 
 static const char g_DeathSounds[][] = {
-	"vo/medic_negativevocalization01.mp3",
-	"vo/medic_negativevocalization02.mp3",
-	"vo/medic_negativevocalization03.mp3",
-	"vo/medic_negativevocalization04.mp3"
+	"vo/sniper_jeers03.mp3",
+	"vo/sniper_jeers08.mp3"
 };
 
 static const char g_HurtSounds[][] = {
-	")vo/medic_painsharp01.mp3",
-	")vo/medic_painsharp02.mp3",
-	")vo/medic_painsharp03.mp3",
-	")vo/medic_painsharp04.mp3"
+	"vo/sniper_painsharp01.mp3",
+	"vo/sniper_painsharp02.mp3",
+	"vo/sniper_painsharp03.mp3",
+	"vo/sniper_painsharp04.mp3"
 };
 
 
 static const char g_IdleAlertedSounds[][] = {
-	"vo/taunts/medic_taunts05.mp3",
-	"vo/taunts/medic_taunts06.mp3",
-	"vo/taunts/medic_taunts12.mp3",
-	"vo/taunts/medic_taunts14.mp3",
-	"vo/taunts/medic_taunts15.mp3",
-	")vo/medic_specialcompleted07.mp3",
-	")vo/medic_specialcompleted08.mp3",
-	")vo/medic_specialcompleted09.mp3",
-	")vo/medic_specialcompleted10.mp3",
-	")vo/medic_specialcompleted11.mp3",
-	")vo/medic_specialcompleted12.mp3"
+	"vo/sniper_specialcompleted01.mp3",
+	"vo/sniper_specialcompleted02.mp3",
+	"vo/sniper_specialcompleted03.mp3",
+	"vo/sniper_specialcompleted04.mp3",
+	"vo/sniper_specialcompleted05.mp3",
+	"vo/sniper_specialcompleted06.mp3",
+	"vo/sniper_specialcompleted07.mp3",
+	"vo/sniper_specialcompleted08.mp3",
+	"vo/sniper_specialcompleted09.mp3",
+	"vo/sniper_specialcompleted10.mp3",
+	"vo/sniper_specialcompleted11.mp3",
+	"vo/sniper_specialcompleted12.mp3",
+	"vo/sniper_specialcompleted13.mp3",
+	"vo/sniper_specialcompleted14.mp3",
+	"vo/sniper_specialcompleted15.mp3",
+	"vo/sniper_specialcompleted16.mp3",
+	"vo/sniper_specialcompleted17.mp3",
 };
 
 static const char g_ReloadSound[] = "weapons/ar2/npc_ar2_reload.wav";
 
-static const char g_RangeAttackSounds[] = "weapons/capper_shoot.wav";
+static const char g_RangeAttackSounds[] = "weapons/doom_sniper_smg.wav";
 
-void Vestan_Hurtzauger_OnMapStart_NPC()
+void Vestan_RiotSquad_OnMapStart_NPC()
 {
 	NPCData data;
-	strcopy(data.Name, sizeof(data.Name), "Hurtzauger");
-	strcopy(data.Plugin, sizeof(data.Plugin), "npc_hurtzauger");
+	strcopy(data.Name, sizeof(data.Name), "RiotSquad");
+	strcopy(data.Plugin, sizeof(data.Plugin), "npc_RiotSquad");
 	strcopy(data.Icon, sizeof(data.Icon), "rifler");
 	data.IconCustom = true;
 	data.Flags = 0;
@@ -60,10 +64,10 @@ static void ClotPrecache()
 
 static any ClotSummon(int client, float vecPos[3], float vecAng[3], int ally, const char[] data)
 {
-	return Vestan_Hurtzauger(vecPos, vecAng, ally, data);
+	return Vestan_RiotSquad(vecPos, vecAng, ally, data);
 }
 
-methodmap Vestan_Hurtzauger < CClotBody
+methodmap Vestan_RiotSquad < CClotBody
 {
 	public void PlayIdleAlertSound() 
 	{
@@ -99,9 +103,9 @@ methodmap Vestan_Hurtzauger < CClotBody
 		public set(int TempValueForProperty) 	{ i_TimesSummoned[this.index] = TempValueForProperty; }
 	}
 	
-	public Vestan_Hurtzauger(float vecPos[3], float vecAng[3], int ally, const char[] data)
+	public Vestan_RiotSquad(float vecPos[3], float vecAng[3], int ally, const char[] data)
 	{
-		Vestan_Hurtzauger npc = view_as<Vestan_Hurtzauger>(CClotBody(vecPos, vecAng, "models/player/sniper.mdl", "1.0", "1000", ally));
+		Vestan_RiotSquad npc = view_as<Vestan_RiotSquad>(CClotBody(vecPos, vecAng, "models/player/sniper.mdl", "1.0", "1000", ally));
 		
 		i_NpcWeight[npc.index] = 1;
 		FormatEx(c_HeadPlaceAttachmentGibName[npc.index], sizeof(c_HeadPlaceAttachmentGibName[]), "head");
@@ -112,9 +116,9 @@ methodmap Vestan_Hurtzauger < CClotBody
 		SetVariantInt(2);
 		AcceptEntityInput(npc.index, "SetBodyGroup");
 		
-		func_NPCDeath[npc.index] = view_as<Function>(Vestan_Hurtzauger_NPCDeath);
-		func_NPCOnTakeDamage[npc.index] = view_as<Function>(Vestan_Hurtzauger_OnTakeDamage);
-		func_NPCThink[npc.index] = view_as<Function>(Vestan_Hurtzauger_ClotThink);
+		func_NPCDeath[npc.index] = view_as<Function>(Vestan_RiotSquad_NPCDeath);
+		func_NPCOnTakeDamage[npc.index] = view_as<Function>(Vestan_RiotSquad_OnTakeDamage);
+		func_NPCThink[npc.index] = view_as<Function>(Vestan_RiotSquad_ClotThink);
 		
 		npc.m_flNextRangedAttack = 0.0;
 		
@@ -188,9 +192,9 @@ methodmap Vestan_Hurtzauger < CClotBody
 	}
 }
 
-static void Vestan_Hurtzauger_ClotThink(int iNPC)
+static void Vestan_RiotSquad_ClotThink(int iNPC)
 {
-	Vestan_Hurtzauger npc = view_as<Vestan_Hurtzauger>(iNPC);
+	Vestan_RiotSquad npc = view_as<Vestan_RiotSquad>(iNPC);
 	if(npc.m_flNextDelayTime > GetGameTime(npc.index))
 	{
 		return;
@@ -228,7 +232,7 @@ static void Vestan_Hurtzauger_ClotThink(int iNPC)
 	
 		float VecSelfNpc[3]; WorldSpaceCenter(npc.index, VecSelfNpc);
 		float flDistanceToTarget = GetVectorDistance(vecTarget, VecSelfNpc, true);
-		switch(Vestan_HurtzaugerSelfDefense(npc, GetGameTime(npc.index), flDistanceToTarget))
+		switch(Vestan_RiotSquadSelfDefense(npc, GetGameTime(npc.index), flDistanceToTarget))
 		{
 			case 0:
 			{
@@ -273,9 +277,9 @@ static void Vestan_Hurtzauger_ClotThink(int iNPC)
 	npc.PlayIdleAlertSound();
 }
 
-static Action Vestan_Hurtzauger_OnTakeDamage(int victim, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int damagecustom)
+static Action Vestan_RiotSquad_OnTakeDamage(int victim, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int damagecustom)
 {
-	Vestan_Hurtzauger npc = view_as<Vestan_Hurtzauger>(victim);
+	Vestan_RiotSquad npc = view_as<Vestan_RiotSquad>(victim);
 		
 	if(attacker <= 0)
 		return Plugin_Continue;
@@ -289,9 +293,9 @@ static Action Vestan_Hurtzauger_OnTakeDamage(int victim, int &attacker, int &inf
 	return Plugin_Changed;
 }
 
-static void Vestan_Hurtzauger_NPCDeath(int entity)
+static void Vestan_RiotSquad_NPCDeath(int entity)
 {
-	Vestan_Hurtzauger npc = view_as<Vestan_Hurtzauger>(entity);
+	Vestan_RiotSquad npc = view_as<Vestan_RiotSquad>(entity);
 	if(!npc.m_bGib)
 		npc.PlayDeathSound();	
 	
@@ -307,7 +311,7 @@ static void Vestan_Hurtzauger_NPCDeath(int entity)
 		RemoveEntity(npc.m_iWearable1);
 }
 
-static int Vestan_HurtzaugerSelfDefense(Vestan_Hurtzauger npc, float gameTime, float distance)
+static int Vestan_RiotSquadSelfDefense(Vestan_RiotSquad npc, float gameTime, float distance)
 {
 	if(npc.m_iAmmo > 0 && npc.Anger == true)
 	{
@@ -343,8 +347,6 @@ static int Vestan_HurtzaugerSelfDefense(Vestan_Hurtzauger npc, float gameTime, f
 					npc.m_iOverlordComboAttack --;
 					Cooldown = 0.2;
 				}
-				if(NpcStats_VestanCallToArms(npc.index))
-					Cooldown *= 0.5;
 				npc.m_flNextRangedAttack = gameTime + Cooldown;
 
 				if(IsValidEnemy(npc.index, target))
@@ -352,22 +354,15 @@ static int Vestan_HurtzaugerSelfDefense(Vestan_Hurtzauger npc, float gameTime, f
 					float damageDealt = 5.5;
 					if(ShouldNpcDealBonusDamage(target))
 						damageDealt *= 1.5;
-
+					if(npc.m_iAmmo > 0)
+					{
+						damageDealt *= 3.0;
+						npc.m_iAmmo--;
+					}
 					SDKHooks_TakeDamage(target, npc.index, npc.index, damageDealt, DMG_BULLET, -1, _, vecHit);
 				}
 			}
 			delete swingTrace;
-			if(npc.m_iAmmo > 0)
-			{
-				npc.m_iAmmo--;
-				int projectile = npc.FireParticleRocket(vecTarget, Hitdamage * 2.0 , projectile_speed * 1.5, 150.0 , "raygun_projectile_blue_crit");
-			}	
-			else
-			{
-				npc.FireParticleRocket(vecTarget, Hitdamage , projectile_speed , 150.0 , "raygun_projectile_blue_trail");
-			}
-
-			npc.m_flNextRangedAttack=gameTime+1.5;
 			
 			if(!npc.m_iAmmo)
 			{
